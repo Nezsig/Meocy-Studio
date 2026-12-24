@@ -28,15 +28,25 @@ export const services = [
 ];
 
 export const projectPackages = [
-  { id: 'starter', name: 'Starter', price: '€49', best: false, features: ['10 second video', 'Motion graphics', 'Basic custom concept', '1 revision', '1 format: 9:16, 1:1 or 16:9', 'Delivery in 4 days'] },
-  { id: 'professional', name: 'Professional', price: '€99', best: true, features: ['20 second video', 'Motion graphics', 'Custom concept', 'Basic product animation', '2 revisions', '2 formats: 9:16, 1:1 or 16:9', 'Delivery in 6 days'] },
-  { id: 'premium', name: 'Premium', price: '€199', best: false, features: ['30 second video', 'Motion graphics', 'Custom concept', 'Advanced product animation', '3 revisions', '3 formats: 9:16, 1:1 and 16:9', 'Delivery in 10 days'] },
+  { id: 'starter', name: 'Starter', price: '€49', best: false, features: ['10 second video', 'Full HD', 'Basic motion graphics', 'Basic custom concept', '1 revision', '1 aspect ratio: 9:16, 1:1 or 16:9', 'Delivery in 4 days'] },
+  { id: 'professional', name: 'Professional', price: '€99', best: true, features: ['20 second video', 'Full HD', 'Standard product animation', 'Custom concept', '2 revisions', '2 aspect ratios: 9:16, 1:1 or 16:9', 'Delivery in 6 days'] },
+  { id: 'premium', name: 'Premium', price: '€199', best: false, features: ['30 second video', '4K available*, confirmed in your quotation', 'Advanced product animation', 'Custom concept', '3 revisions', '3 aspect ratios: 9:16, 1:1 and 16:9', 'Delivery in 10 days'] },
 ];
 
 export const monthlyPackages = [
-  { id: 'essential', name: 'Essential', price: '€249', best: false, features: ['4 short reels', '4 posts'] },
-  { id: 'growth', name: 'Growth', price: '€449', best: true, features: ['8 short reels', '8 posts'] },
-  { id: 'business', name: 'Business', price: '€749', best: false, features: ['12 short reels', '12 posts'] },
+  { id: 'essential', name: 'Essential', price: '€249', best: false, features: ['4 reels, 10–15 seconds each', '4 static posts', '1 revision per item'] },
+  { id: 'growth', name: 'Growth', price: '€449', best: true, features: ['8 reels, 10–15 seconds each', '8 static posts', '1 revision per item'] },
+  { id: 'business', name: 'Business', price: '€749', best: false, features: ['12 reels, 10–20 seconds each', '12 static posts', '2 revisions per item', 'Monthly content calendar', 'Priority delivery', 'Campaign planning', 'Monthly creative review'] },
+];
+
+export const monthlyIncluded = ['Basic motion graphics', 'Animated typography', 'Product photo animation', 'Editing of footage you provide', 'Brand-consistent social media graphics'];
+export const monthlyExcluded = ['Advanced 3D animation', 'Complex VFX', 'High-end cinematic commercials', 'Original filming', 'Paid stock assets', 'Paid music licensing', 'Social media account management', 'Advertising budget and paid ad management'];
+
+export const projectTerms = [
+  'Music is available upon request. Additional licensing costs may apply. Client-provided music with appropriate usage rights is accepted.',
+  '*4K is subject to the quality of your source files and to production requirements.',
+  'Editable source files are not part of standard packages. Where available, they are quoted separately.',
+  'Commercial usage depends on the agreed scope and the licences of the assets used.',
 ];
 
 export const priceNote = 'Prices apply to straightforward productions made with assets you provide. Complex commercials and brand identity projects are quoted separately.';
@@ -83,13 +93,13 @@ export const faqs = [
   ['What do I need to send?', 'Your logo, product photos or footage, brand guidelines if you have them, and any reference videos you like. A Drive or Dropbox link is ideal.'],
   ['How much does a project cost?', 'Project videos start at €49 and monthly content at €249. You receive a quotation to approve before production starts.'],
   ['How long does delivery take?', 'Starter takes 4 days, Professional 6 days and Premium 10 days. Larger projects get a timeline in the quotation.'],
-  ['How many revisions are included?', 'One for Starter, two for Professional and three for Premium.'],
+  ['How many revisions are included?', 'Projects: one for Starter, two for Professional, three for Premium. Monthly: one per item for Essential and Growth, two for Business.'],
   ['Do I pay when I submit a request?', 'No. Submitting a request costs nothing. Payment terms are set out in your quotation.'],
   ['Can I use the video for paid advertising?', 'Tell us you plan to run it as an ad. Commercial usage depends on the agreed scope and the licences of any assets used, and is confirmed in your quotation.'],
-  ['Is music included?', 'Music depends on the project and its licence. Your quotation states what is included and where it may be used.'],
+  ['Is music included?', 'Music is available upon request. Additional licensing costs may apply. Client-provided music with appropriate usage rights is accepted.'],
   ['Is sound design included?', 'Tell us what you need in your request. Your quotation states what sound design is included.'],
-  ['Do I get the editable source files?', 'Your quotation lists the files you will receive. If you need editable source files, ask for them before we start.'],
-  ['Can you deliver in 4K?', 'It depends on the project and the quality of your source files. Ask in your request and we will confirm before you approve.'],
+  ['Do I get the editable source files?', 'Editable source files are not part of standard packages. Where available, they are quoted separately.'],
+  ['Can you deliver in 4K?', 'Starter and Professional are delivered in Full HD. For Premium, 4K is available subject to your source files and production requirements, and is confirmed in your quotation.'],
   ['Can my project stay confidential?', 'Yes, if we agree it in writing before we start. We will then not show the work in our portfolio or on social media.'],
   ['What if I cancel, or want a refund?', 'Tell us as early as possible. Cancellation and refund conditions are set out in your quotation, and your legal rights are not affected.'],
   ['Can I pay from another country?', 'We work with clients worldwide. The available payment methods are confirmed in your quotation before you pay anything.'],
@@ -118,24 +128,6 @@ export function selectionForPackage(id: string | null) {
   const project = projectPackages.find((p) => p.id === id);
   if (project) return { service: 'Product Advertisement', pack: projectOption(project) };
   return null;
-}
-
-/**
- * Proposed package terms. NOT shown on the site until the owner confirms music and asset
- * licensing, production capability, and monthly reel length and revision limits.
- * To publish: set TERMS_CONFIRMED to true.
- */
-const TERMS_CONFIRMED = false;
-
-const proposed: Record<string, string[]> = {
-  starter: ['10 second video', 'Full HD', 'Basic motion graphics', 'Basic sound design', 'Optional licensed music', '1 revision', '1 aspect ratio: 9:16, 1:1 or 16:9', 'Delivery in 4 days'],
-  professional: ['20 second video', 'Full HD', 'Standard product animation', 'Standard sound design', 'Licensed music', '2 revisions', '2 aspect ratios', 'Delivery in 6 days'],
-  premium: ['30 second video', '4K available, subject to source quality', 'Advanced product animation', 'Advanced sound design', 'Licensed music', '3 revisions', '3 aspect ratios: 9:16, 1:1 and 16:9', 'Delivery in 10 days'],
-  business: ['12 short reels', '12 social media posts', 'Monthly content calendar', 'Priority delivery', 'Campaign planning', 'Monthly creative review', 'Brand consistency review'],
-};
-
-if (TERMS_CONFIRMED) {
-  for (const p of [...projectPackages, ...monthlyPackages]) p.features = proposed[p.id] ?? p.features;
 }
 
 /**

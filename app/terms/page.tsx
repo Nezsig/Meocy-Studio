@@ -9,6 +9,7 @@ const sections = [
   ['Requests and quotations.', 'Submitting a form is a request, not an order. Work starts once we agree the scope, price and timeline in writing.'],
   ['Prices and payment.', 'Prices are in euro (€). Payment terms are set out in your quotation.'],
   ['Your materials.', 'You confirm that you have the right to use the logos, images, footage, music and other materials you send us.'],
+  ['Music and source files.', 'Music is available upon request. Additional licensing costs may apply. Client-provided music with appropriate usage rights is accepted. Editable source files are not part of standard packages and are quoted separately where available.'],
   ['Revisions and delivery.', 'The number of revisions and the delivery time are those of your package or quotation. Delivery times start once we have your materials.'],
   ['Cancellation.', 'If you need to cancel or change a project, tell us as early as possible.'],
   ['Portfolio and usage.', 'Unless we agree otherwise in writing, MEOCY may show delivered work in its portfolio and social media. You receive the agreed usage rights once payment is complete.'],

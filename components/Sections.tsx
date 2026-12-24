@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { beforeAfter, faqs, monthlyPackages, priceNote, projectPackages, reasons, services, steps } from '../data/agency';
+import { beforeAfter, faqs, monthlyExcluded, monthlyIncluded, monthlyPackages, priceNote, projectTerms, projectPackages, reasons, services, steps } from '../data/agency';
 import { Button, Eyebrow, Heading, h2, wrap } from './Ui';
 
 export function ServiceCards() {
@@ -87,8 +87,19 @@ export function Pricing({ as = 'h2' }: { as?: 'h1' | 'h2' }) {
   return (
     <section className={`${wrap} py-20 sm:py-28`}>
       <Heading as={as} eyebrow="Pricing" title="Know the cost before we start." />
-      <div className="mt-10"><Eyebrow>Per project</Eyebrow><Cards list={projectPackages} /></div>
-      <div className="mt-14"><Eyebrow>Monthly content</Eyebrow><Cards list={monthlyPackages} suffix=" / month" /></div>
+      <div className="mt-10"><h2 className="sr-only">Project packages</h2><Eyebrow>Per project</Eyebrow><Cards list={projectPackages} />
+        <ul className="mt-6 max-w-2xl space-y-1 text-[14px] text-slate2">{projectTerms.map((t) => <li key={t}>{t}</li>)}</ul>
+      </div>
+      <div className="mt-14"><Eyebrow>Monthly content</Eyebrow><Cards list={monthlyPackages} suffix=" / month" />
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {[['Monthly production includes', monthlyIncluded], ['Quoted separately', monthlyExcluded]].map(([title, list]) => (
+            <div key={title as string} className="rounded-xl2 border border-mist bg-chalk p-6">
+              <h3 className="font-semibold">{title}</h3>
+              <ul className="mt-3 space-y-1 text-[14.5px] text-slate2">{(list as string[]).map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
       <p className="mt-6 max-w-2xl text-[14px] text-slate2">{priceNote}</p>
     </section>
   );
@@ -120,6 +131,7 @@ export function PricingPreview() {
     <section className={`${wrap} py-20 sm:py-28`}>
       <Heading eyebrow="Pricing" title="Videos from €49." />
       <Cards list={projectPackages} />
+      <p className="mt-6 text-[14px] text-slate2">{projectTerms[1]}</p>
       <div className="mt-8"><Button href="/pricing" tone="line">Monthly packages ↗</Button></div>
     </section>
   );

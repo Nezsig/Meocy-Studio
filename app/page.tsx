@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import ReactDOM from 'react-dom';
 import { Page as Shell, Button, Eyebrow, Heading, wrap } from '../components/Ui';
 import { CallToAction, FaqList, PricingPreview, TrustPoints, BeforeAfter, Reasons, ServiceCards, Slogans, Steps } from '../components/Sections';
 import { WorkGrid } from '../components/WorkGrid';
@@ -15,6 +16,7 @@ export const metadata: Metadata = pageMetadata({
 const jsonLd = { '@context': 'https://schema.org', '@graph': [organizationJsonLd, websiteJsonLd] };
 
 export default function Home() {
+  ReactDOM.preload(showreel.replace('.mp4', '.webp'), { as: 'image', fetchPriority: 'high' });
   return (
     <Shell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

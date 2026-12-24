@@ -5,7 +5,7 @@ import { XIcon } from 'lucide-react';
 import { projects, type Category, type Project } from '../data/agency';
 
 const filters: ('All' | Category)[] = ['All', 'Motion', 'Advertising', 'Social Media', 'Branding'];
-const src = (p: Project, ext: 'mp4' | 'jpg') => `/video/${p.slug}.${ext}`;
+const src = (p: Project, ext: 'mp4' | 'webp') => `/video/${p.slug}.${ext}`;
 
 /**
  * Only one preview plays at a time: the hovered one with a mouse,
@@ -32,8 +32,10 @@ function usePreviews(root: React.RefObject<HTMLUListElement | null>, paused: boo
       const best = videos.reduce<HTMLVideoElement | null>((a, v) => ((ratios.get(v) ?? 0) > (a ? ratios.get(a)! : 0.6) ? v : a), null);
       play(best);
     }, { threshold: [0, 0.6, 0.8, 1] });
-    videos.forEach((v) => io.observe(v));
-    return () => { io.disconnect(); play(null); };
+    const start = () => videos.forEach((v) => io.observe(v));
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+    return () => { window.removeEventListener('load', start); io.disconnect(); play(null); };
   }, [root, paused, key]);
 }
 
@@ -58,7 +60,7 @@ function Preview({ project: p, onClose }: { project: Project; onClose: () => voi
           <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-mist"><XIcon size={18} /></button>
         </div>
         {/* Opened by a click, so it may start with sound; the player gives pause, mute and fullscreen. */}
-        <video src={src(p, 'mp4')} poster={src(p, 'jpg')} controls autoPlay loop playsInline className="mx-auto mt-3 aspect-[9/16] max-h-[60vh] rounded-xl bg-ink" />
+        <video src={src(p, 'mp4')} poster={src(p, 'webp')} controls autoPlay loop playsInline className="mx-auto mt-3 aspect-[9/16] max-h-[60vh] rounded-xl bg-ink" />
         <p className="mt-3 text-[14px] text-slate2">{p.kind} · {p.categories.join(', ')} · {p.seconds} sec</p>
         <Link href={`/contact?project=${p.slug}`} className="mt-3 flex min-h-[48px] items-center justify-center rounded-full bg-accent px-6 font-semibold">Create Something Like This ↗</Link>
       </div>
@@ -84,10 +86,11 @@ export function WorkGrid({ limit }: { limit?: number }) {
         </div>
       )}
       <ul ref={root} className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {list.map((p) => (
+        {list.map((p, i) => (
           <li key={p.slug}>
-            <button type="button" onClick={() => setOpen(p)} aria-label={`Open ${p.title}`} className="block w-full overflow-hidden rounded-xl2 bg-ink">
-              <video src={src(p, 'mp4')} poster={src(p, 'jpg')} muted loop playsInline preload="none" className="aspect-[9/16] w-full object-cover" />
+            <button type="button" onClick={() => setOpen(p)} aria-label={`Open ${p.title}`} className="relative block w-full overflow-hidden rounded-xl2">
+              <img src={src(p, 'webp')} alt="" width={540} height={960} loading={i < 2 && !limit ? 'eager' : 'lazy'} fetchPriority={i < 2 && !limit ? 'high' : 'auto'} className="absolute inset-0 h-full w-full object-cover" />
+              <video src={`/video/preview/${p.slug}.mp4`} muted loop playsInline preload="none" className="relative aspect-[9/16] w-full object-cover" />
             </button>
             <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate2">Concept Project</p>
             <h3 className="font-semibold">{p.title}</h3>
