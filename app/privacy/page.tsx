@@ -6,7 +6,7 @@ import { pageMetadata } from '../../lib/seo';
 export const metadata: Metadata = pageMetadata({ path: '/privacy', title: 'Privacy Policy — MEOCY', description: 'How MEOCY collects, uses and keeps personal data, and your rights under GDPR.' });
 
 const sections = [
-  ['Who we are.', 'MEOCY is a digital creative agency run by Chamila Prasanna, based in Milan, Italy. For privacy questions, contact hello@meocy.com.'],
+  ['Who we are.', 'MEOCY is a digital creative agency based in Milan, Italy. For privacy questions, contact hello@meocy.com.'],
   ['What we collect.', 'The details you put in the project request form (name, email, WhatsApp number, country, business details, project brief and links to your files) and the messages you send us. Bookings and enquiries sent before this website became a digital agency are kept in our mailboxes.'],
   ['How we use it.', 'To reply to you, prepare a quotation, produce and deliver your project, and send related emails. We never sell your data.'],
   ['Legal basis (GDPR).', 'We process your data to respond to your request and to take steps toward a possible contract.'],

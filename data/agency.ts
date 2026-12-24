@@ -67,7 +67,7 @@ export const projects: Project[] = [
   { title: 'Luxury Perfume', kind: 'Motion Commercial', categories: ['Motion', 'Advertising'], word: 'AURA' },
   { title: 'Luxury Burger', kind: 'Food Advertising', categories: ['Advertising'], word: 'BITE' },
   { title: 'Premium Watch', kind: 'Luxury Advertising', categories: ['Advertising'], word: 'TIME' },
-  { title: 'Fashion Collection', kind: 'Social Media', categories: ['Social Media'], word: 'STYLE', image: '/work/fashion-08.jpg' },
+  { title: 'Fashion Collection', kind: 'Social Media', categories: ['Social Media'], word: 'STYLE' },
   { title: 'Coffee Brand', kind: 'Product Advertising', categories: ['Advertising'], word: 'BREW' },
   { title: 'Gym Campaign', kind: 'Social Media', categories: ['Social Media'], word: 'PUSH' },
   { title: 'Tech Headphones', kind: 'Product Motion', categories: ['Motion', 'Advertising'], word: 'SOUND' },
