@@ -23,7 +23,7 @@ export default function Services() {
               <p className="mt-5 font-semibold">{s.id === 'branding' || s.id === 'editing' ? 'Custom quote' : s.id === 'monthly' ? 'From €249 / month' : 'From €49'}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button href={`/contact?service=${encodeURIComponent(s.option)}`}>Request a Quote ↗</Button>
-                <Button href={s.examples} tone="line">{s.id === 'monthly' ? 'View Packages' : 'View Examples'}</Button>
+                <Button href={s.examples} tone="line">{s.id === 'monthly' ? 'View Packages' : s.id === 'editing' ? 'View All Work' : 'View Examples'}</Button>
               </div>
             </article>
           ))}

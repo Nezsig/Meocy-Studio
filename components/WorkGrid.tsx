@@ -1,10 +1,11 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { XIcon } from 'lucide-react';
 import { projects, type Category, type Project } from '../data/agency';
 
 const filters: ('All' | Category)[] = ['All', 'Motion', 'Advertising', 'Social Media', 'Branding'];
+const toSlug = (f: string) => f.toLowerCase().replace(/ /g, '-');
 const src = (p: Project, ext: 'mp4' | 'webp') => `/video/${p.slug}.${ext}`;
 
 /**
@@ -72,18 +73,49 @@ export function WorkGrid({ limit }: { limit?: number }) {
   const [filter, setFilter] = useState<(typeof filters)[number]>('All');
   const [open, setOpen] = useState<Project | null>(null);
   const root = useRef<HTMLUListElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [autoplay, setAutoplay] = useState(false);
+
+  // Touch screens play previews on their own, so they get a pause control.
+  useEffect(() => {
+    setAutoplay(!window.matchMedia('(hover: hover)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }, []);
+
+  // /work?category=motion is shareable, and Back returns to the previous selection.
+  useLayoutEffect(() => {
+    if (limit) return;
+    const read = () => {
+      const wanted = new URLSearchParams(window.location.search).get('category');
+      setFilter(filters.find((f) => toSlug(f) === wanted) ?? 'All');
+    };
+    read();
+    window.addEventListener('popstate', read);
+    return () => window.removeEventListener('popstate', read);
+  }, [limit]);
+
+  function choose(f: (typeof filters)[number]) {
+    if (f === filter) return;
+    setFilter(f);
+    window.history.pushState(null, '', f === 'All' ? '/work' : `/work?category=${toSlug(f)}`);
+  }
+
   const list = projects.filter((p) => filter === 'All' || p.categories.includes(filter)).slice(0, limit);
-  usePreviews(root, !!open, filter);
+  usePreviews(root, !!open || paused, filter);
 
   return (
     <>
       {!limit && (
         <div className="mt-8 flex flex-wrap gap-2">
           {filters.map((f) => (
-            <button key={f} type="button" aria-pressed={f === filter} onClick={() => setFilter(f)}
+            <button key={f} type="button" aria-pressed={f === filter} onClick={() => choose(f)}
               className={`min-h-[44px] rounded-full border px-5 text-[14px] font-medium ${f === filter ? 'border-ink bg-ink text-chalk' : 'border-mist bg-chalk'}`}>{f}</button>
           ))}
         </div>
+      )}
+      {autoplay && (
+        <button type="button" onClick={() => setPaused(!paused)} className="mt-6 min-h-[44px] text-[14px] font-medium underline">
+          {paused ? 'Play previews' : 'Pause previews'}
+        </button>
       )}
       <ul ref={root} className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {list.map((p, i) => (

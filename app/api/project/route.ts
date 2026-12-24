@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { attributionEmailRows } from '../../../lib/attribution';
 import { parseAttribution } from '../../../lib/attribution-server';
+import { packagesFor, serviceOptions } from '../../../data/agency';
 
 export const runtime = 'nodejs';
 
@@ -12,6 +13,7 @@ const FIELDS: [key: string, label: string, max: number][] = [
   ['business', 'Business', 200], ['industry', 'Industry', 200], ['website', 'Website / Instagram', 200],
   ['description', 'Project description', 3000], ['audience', 'Target audience', 200], ['style', 'Style', 200],
   ['duration', 'Video length', 100], ['budget', 'Budget', 100], ['deadline', 'Deadline', 40],
+  ['usage', 'Intended use', 40], ['confidential', 'Confidential', 60],
   ['assets', 'Assets link', 500], ['reference', 'Reference link', 500],
 ];
 
@@ -27,6 +29,9 @@ function limited(ip: string) {
   return recent.length > 5;
 }
 
+// Lets a retry of the same request (lost response, double tap) get the same reference (per server instance).
+const accepted = new Map<string, string>();
+
 export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => null);
@@ -38,6 +43,9 @@ export async function POST(req: Request) {
     if (v.name.length < 2 || !EMAIL_RE.test(v.email) || v.description.length < 10) {
       return NextResponse.json({ error: 'Missing or invalid fields' }, { status: 400 });
     }
+    const retryKey = typeof body.requestId === 'string' && body.requestId ? `${body.requestId.slice(0, 80)}:${JSON.stringify(v)}` : '';
+    const earlier = accepted.get(retryKey);
+    if (earlier) return NextResponse.json({ ok: true, ref: earlier });
     if (limited(req.headers.get('x-forwarded-for')?.split(',')[0] ?? 'unknown')) {
       return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
     }
@@ -55,20 +63,37 @@ export async function POST(req: Request) {
       from: 'MEOCY <hello@meocy.com>',
       to: ['hello@meocy.com', 'meocystudio@gmail.com'],
       replyTo: v.email,
-      subject: `${ref} New project request — ${(v.business || v.name).replace(/[\r\n]+/g, ' ')}`,
+      subject: `${ref} ${v.confidential ? '[CONFIDENTIAL] ' : ''}New project request — ${(v.business || v.name).replace(/[\r\n]+/g, ' ')}`,
       html: `<table>${table}</table>`,
     });
     if (sent.error) throw new Error(sent.error.message);
 
-    // No user-typed text in the client email, so the form cannot be used to send spam.
-    const confirm = await resend.emails.send({
-      from: 'MEOCY <hello@meocy.com>',
-      to: v.email,
-      replyTo: 'hello@meocy.com',
-      subject: `We received your project request (${ref}) — MEOCY`,
-      html: `<p>Thank you for your project request. Your reference is <b>${ref}</b>.</p><p>We will review it and reply with a quotation. You can reply to this email to add anything.</p><p>MEOCY Digital Agency<br>meocy.com</p>`,
-    });
-    if (confirm.error) console.error('project route: confirmation failed', confirm.error);
+    if (retryKey) {
+      accepted.set(retryKey, ref);
+      if (accepted.size > 200) accepted.delete(accepted.keys().next().value as string);
+    }
+
+    // No user-typed text in the client email, so the form cannot be used to send spam:
+    // only values that match our own options or a plain date are repeated.
+    const summary = [
+      serviceOptions.includes(v.service) ? ['Service', v.service] : null,
+      serviceOptions.includes(v.service) && packagesFor(v.service).includes(v.package) ? ['Package', v.package] : null,
+      /^\d{4}-\d{2}-\d{2}$/.test(v.deadline) ? ['Requested deadline (not yet confirmed)', v.deadline] : null,
+    ].filter(Boolean) as string[][];
+    // The admin email is already sent, so a failed confirmation must not fail the request.
+    try {
+      const confirm = await resend.emails.send({
+        from: 'MEOCY <hello@meocy.com>',
+        to: v.email,
+        replyTo: 'hello@meocy.com',
+        subject: `We received your project request (${ref}) — MEOCY`,
+        html: `<p>Thank you for your project request. Your reference is <b>${ref}</b>.</p>${summary.length ? `<p>${summary.map(([k, val]) => `${k}: ${escapeHtml(val)}`).join('<br>')}</p>` : ''}<p>We will review it and reply with a quotation. You can reply to this email to add anything.</p><p>MEOCY Digital Agency<br>meocy.com</p>`,
+        text: [`Thank you for your project request. Your reference is ${ref}.`, '', ...summary.map(([k, val]) => `${k}: ${val}`), '', 'We will review it and reply with a quotation. You can reply to this email to add anything.', '', 'MEOCY Digital Agency', 'meocy.com'].join('\n'),
+      });
+      if (confirm.error) console.error('project route: confirmation failed', confirm.error);
+    } catch (e) {
+      console.error('project route: confirmation failed', e);
+    }
 
     return NextResponse.json({ ok: true, ref });
   } catch (e) {

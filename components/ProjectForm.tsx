@@ -1,20 +1,27 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useConsent } from '../contexts/ConsentContext';
 import { getSubmissionAttribution } from '../lib/attribution-client';
 import { useWhatsAppClickTracking } from '../lib/whatsapp-tracking';
 import { ANALYTICS_ENABLED } from '../lib/analytics-gate';
-import { contact, packagesFor, platformOptions, projects, selectionForPackage, serviceOptions } from '../data/agency';
+import { contact, packagesFor, platformOptions, projects, selectionForPackage, serviceOptions, usageOptions } from '../data/agency';
 
 const input = 'mt-1 w-full rounded-xl border border-mist bg-chalk px-4 py-3 text-[16px]';
 
-function Field({ name, label, type = 'text', required, area, max = 200, initial }: { name: string; label: string; type?: string; required?: boolean; area?: boolean; max?: number; initial?: string }) {
+function Field({ name, label, type = 'text', required, area, max = 200, initial, hint, placeholder, min }: { name: string; label: string; type?: string; required?: boolean; area?: boolean; max?: number; initial?: string; hint?: string; placeholder?: string; min?: string }) {
+  const [error, setError] = useState('');
+  const url = type === 'url';
   return (
     <label className={`block text-[14px] font-medium ${area ? 'sm:col-span-2' : ''}`}>
       {label}{required ? ' *' : ''}
       {area ? <textarea name={name} required={required} minLength={required ? 10 : undefined} maxLength={3000} rows={4} defaultValue={initial} className={input} />
-        : <input name={name} type={type} required={required} maxLength={max} className={input} />}
+        : <input name={name} type={type} required={required} maxLength={max} min={min} placeholder={placeholder} className={input}
+          aria-invalid={error ? true : undefined} aria-describedby={hint ? `${name}-hint` : undefined}
+          onInvalid={url ? () => setError('Enter a full link starting with https://, or leave this empty.') : undefined}
+          onChange={url ? () => setError('') : undefined} />}
+      {hint && <span id={`${name}-hint`} className="mt-1 block text-[13px] font-normal text-slate2">{hint}</span>}
+      {error && <span role="alert" className="mt-1 block text-[13px] font-normal text-[#c0361a]">{error}</span>}
     </label>
   );
 }
@@ -44,6 +51,21 @@ export function ProjectForm() {
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
   const [ref, setRef] = useState('');
   const [sample, setSample] = useState('');
+  const [today, setToday] = useState('');
+  const sending = useRef(false);
+  const requestId = useRef('');
+  const started = useRef(false);
+
+  useEffect(() => {
+    const d = new Date();
+    setToday(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10));
+  }, []);
+
+  function start() {
+    if (started.current) return;
+    started.current = true;
+    if (ANALYTICS_ENABLED && preferences?.analytics) (window as any).gtag?.('event', 'quote_start');
+  }
 
   function chooseService(next: string) {
     setService(next);
@@ -63,10 +85,13 @@ export function ProjectForm() {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sending.current) return;
+    sending.current = true;
+    requestId.current ||= `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     setState('sending');
     const data = Object.fromEntries(new FormData(e.currentTarget));
     try {
-      const res = await fetch('/api/project', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, attribution: getSubmissionAttribution(preferences) }) });
+      const res = await fetch('/api/project', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout?.(30000), body: JSON.stringify({ ...data, requestId: requestId.current, attribution: getSubmissionAttribution(preferences) }) });
       if (!res.ok) throw new Error();
       setRef((await res.json()).ref ?? '');
       setState('done');
@@ -76,6 +101,8 @@ export function ProjectForm() {
       }
     } catch {
       setState('error');
+    } finally {
+      sending.current = false;
     }
   }
 
@@ -91,21 +118,26 @@ export function ProjectForm() {
   }
 
   return (
-    <form onSubmit={submit} className="max-w-3xl">
+    <form onSubmit={submit} onInput={start} className="max-w-3xl">
       <Step n={1} title="Your project">
         <Select name="service" label="Service" options={serviceOptions} value={service} onChange={chooseService} />
         <Select name="package" label="Package" options={packagesFor(service)} value={pack} onChange={setPack} />
         <Field key={sample} name="description" label="Project description" area required initial={sample ? `I would like something like your sample "${sample}". ` : ''} />
       </Step>
       <Step n={2} title="Your assets">
-        <Field name="assets" label="Product files (Drive / Dropbox link)" type="url" max={500} />
+        <Select name="usage" label="Intended use" options={usageOptions} />
+        <Field name="deadline" label="Preferred deadline" type="date" min={today || undefined} />
+        <div className="sm:col-span-2">
+          <label className="flex items-start gap-3 text-[14px] font-medium"><input type="checkbox" name="confidential" value="Yes, please keep this project confidential" className="mt-1 h-5 w-5 shrink-0" />Please keep this project confidential</label>
+          <p className="mt-1 text-[13px] text-slate2">Terms are confirmed in writing. Please hold back sensitive files until we have agreed how to share them; you can send the request without any files.</p>
+        </div>
+        <Field name="assets" label="Product files (Drive / Dropbox link)" type="url" max={500} hint="Check that the link can be opened by us." />
         <Field name="reference" label="Reference video link" type="url" max={500} />
-        <Field name="deadline" label="Preferred deadline" type="date" />
       </Step>
       <Step n={3} title="Contact details">
         <Field name="name" label="Full name" required max={100} />
         <Field name="email" label="Email" type="email" required max={254} />
-        <Field name="whatsapp" label="WhatsApp" type="tel" />
+        <Field name="whatsapp" label="WhatsApp" type="tel" placeholder="+39 333 123 4567" hint="Include your country code." />
         <Field name="business" label="Business name" />
       </Step>
       <details className="mt-8">
