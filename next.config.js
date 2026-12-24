@@ -21,18 +21,17 @@ const nextConfig = {
     ];
   },
   // Permanent redirects for old Google-indexed URLs
+  // Old photography URLs (indexed by Google and used in ads) go to their nearest new page.
   async redirects() {
     return [
-      {
-        source: '/index.html',
-        destination: '/',
-        permanent: true,
-      },
-      {
-        source: '/booking',
-        destination: '/milan-photoshoot',
-        permanent: true,
-      },
+      { source: '/index.html', destination: '/', permanent: true },
+      { source: '/booking', destination: '/', permanent: true },
+      { source: '/milan-photoshoot', destination: '/', permanent: true },
+      { source: '/paris-photoshoot', destination: '/', permanent: true },
+      { source: '/collaborate', destination: '/', permanent: true },
+      { source: '/work-with-meocy', destination: '/', permanent: true },
+      { source: '/booking-policy', destination: '/terms', permanent: true },
+      { source: '/packages', destination: '/pricing', permanent: true },
     ];
   },
 };

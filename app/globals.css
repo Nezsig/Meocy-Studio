@@ -11,7 +11,7 @@
 :root {
   --ink: #0b0b0c;
   --paper: #f6f5f2;
-  --accent: #c8f169;
+  --accent: #c1ff00;
 }
 html {
   scroll-behavior: smooth;
@@ -85,3 +85,8 @@ input[type='range']:focus-visible::-webkit-slider-thumb {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Agency placeholders until concept videos are added. */
+.word { animation: word-in 3.2s ease-in-out infinite alternate; }
+@keyframes word-in { from { letter-spacing: 0.04em; transform: translateY(6px); } to { letter-spacing: -0.04em; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .word { animation: none; } }

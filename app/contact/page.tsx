@@ -1,23 +1,18 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
+import { Page, Heading, wrap } from '../../components/Ui';
+import { ProjectForm } from '../../components/ProjectForm';
 import { pageMetadata } from '../../lib/seo';
-import { Nav } from '../../components/Nav';
-import { Footer } from '../../components/Footer';
-import { ContactPage } from '../../components/ContactPage';
 
-export const metadata: Metadata = pageMetadata({
-  path: '/contact',
-  title: 'Contact & Project Request — MEOCY | Photography & Video Milan',
-  description:
-    'Send your photography or video project brief to MEOCY in Milan. Tell us what you need and get a clear quotation.',
-  indexable: true,
-});
+export const metadata: Metadata = pageMetadata({ path: '/contact', title: 'Start a Project — MEOCY Digital Agency', description: 'Tell us about your project and receive a quotation.' });
 
 export default function Contact() {
   return (
-    <div className="min-h-full w-full bg-paper font-sans text-ink">
-      <Nav />
-      <ContactPage />
-      <Footer />
-    </div>
+    <Page>
+      <section className={`${wrap} py-16 sm:py-24`}>
+        <Heading as="h1" eyebrow="Start a project" title="Tell us what you need." />
+        <p className="mt-4 max-w-xl text-slate2">No payment now. We review your request and reply with a quotation.</p>
+        <ProjectForm />
+      </section>
+    </Page>
   );
 }

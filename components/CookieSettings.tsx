@@ -1,6 +1,6 @@
 'use client';
 import { useConsent } from '../contexts/ConsentContext';
-import { useLanguage } from '../contexts/LanguageContext';
+import { cookieCopy } from '../data/cookies';
 import { useState, useEffect } from 'react';
 import { XIcon } from 'lucide-react';
 
@@ -10,11 +10,10 @@ type Props = {
 
 export function CookieSettings({ onClose }: Props) {
   const { preferences, updateConsent } = useConsent();
-  const { t } = useLanguage();
   const [analytics, setAnalytics] = useState(preferences?.analytics ?? false);
   const [marketing, setMarketing] = useState(preferences?.marketing ?? false);
 
-  const settings = t.cookieSettings;
+  const settings = cookieCopy.settings;
 
   const handleSave = () => {
     updateConsent({ analytics, marketing });
@@ -91,7 +90,7 @@ export function CookieSettings({ onClose }: Props) {
         <div className="sticky bottom-0 bg-paper border-t border-mist p-5 sm:p-6 flex flex-col gap-3 sm:flex-row-reverse sm:justify-start">
           <button
             onClick={handleSave}
-            className="rounded-full px-5 py-2.5 text-sm font-medium text-chalk bg-accent hover:opacity-90 transition-opacity duration-150"
+            className="rounded-full px-5 py-2.5 text-sm font-medium text-ink bg-accent hover:opacity-90 transition-opacity duration-150"
           >
             {settings.save}
           </button>

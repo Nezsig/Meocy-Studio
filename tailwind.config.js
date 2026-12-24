@@ -13,7 +13,7 @@ module.exports = {
         chalk: '#ffffff',
         mist: '#e5e3dd',
         slate2: '#6b6a66',
-        accent: '#c8f169',
+        accent: '#c1ff00',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],

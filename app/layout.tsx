@@ -16,9 +16,9 @@ import { AttributionCapture } from '../components/AttributionCapture';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://meocy.com'),
-  title: 'MEOCY — Photo & Video Studio in Milan',
+  title: 'MEOCY — Digital Agency for Motion & Social Content',
   description:
-    'Photo & video studio in Milan creating content that grows your business. Fashion, product, food, and model shoots in-studio or on-location.',
+    'Social content, motion graphics, product commercials and brand identities for businesses worldwide.',
   // Site-wide fallbacks only (e.g. the 404 page). Pages set their own URL/title/description via pageMetadata().
   icons: {
     icon: '/favicon.ico',

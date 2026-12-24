@@ -1,19 +1,5 @@
-import type { Metadata } from 'next';
-import { Nav } from '../components/Nav';
-import { Footer } from '../components/Footer';
-import { NotFoundContent } from '../components/NotFoundContent';
-
-export const metadata: Metadata = {
-  // Next.js already adds noindex to not-found responses.
-  title: 'Page not found — MEOCY',
-};
+import { Page, Button, wrap } from '../components/Ui';
 
 export default function NotFound() {
-  return (
-    <div className="min-h-full w-full bg-paper font-sans text-ink">
-      <Nav />
-      <NotFoundContent />
-      <Footer />
-    </div>
-  );
+  return (<Page><div className={`${wrap} py-32`}><h1 className="font-display text-5xl">Page not found.</h1><div className="mt-8"><Button href="/">Back home</Button></div></div></Page>);
 }

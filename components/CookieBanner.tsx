@@ -1,17 +1,16 @@
 'use client';
 import { useConsent } from '../contexts/ConsentContext';
-import { useLanguage } from '../contexts/LanguageContext';
+import { cookieCopy } from '../data/cookies';
 import { useState } from 'react';
 import { CookieSettings } from './CookieSettings';
 
 export function CookieBanner() {
   const { showBanner, acceptAll, rejectOptional } = useConsent();
-  const { t } = useLanguage();
   const [showSettings, setShowSettings] = useState(false);
 
   if (!showBanner) return null;
 
-  const banner = t.cookieBanner;
+  const banner = cookieCopy.banner;
 
   return (
     <>
@@ -36,7 +35,7 @@ export function CookieBanner() {
               </button>
               <button
                 onClick={acceptAll}
-                className="rounded-full px-5 py-2.5 text-sm font-medium text-chalk bg-accent hover:opacity-90 transition-opacity duration-150"
+                className="rounded-full px-5 py-2.5 text-sm font-medium text-ink bg-accent hover:opacity-90 transition-opacity duration-150"
               >
                 {banner.acceptAll}
               </button>

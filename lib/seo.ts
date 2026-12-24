@@ -9,7 +9,7 @@ export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const organizationJsonLd = {
   '@type': 'Organization',
   '@id': ORGANIZATION_ID,
-  name: 'MEOCY Studio',
+  name: 'MEOCY Digital Agency',
   url: SITE_URL,
   logo: `${SITE_URL}/meocy-logo.png`,
   email: 'hello@meocy.com',
@@ -46,14 +46,9 @@ export const DEFAULT_SOCIAL_IMAGE: SocialImage = {
   url: `${SITE_URL}/og-image.png`,
   width: 1200,
   height: 630,
-  alt: 'MEOCY — Photo & video studio in Milan',
+  alt: 'MEOCY — Digital agency, Milan, working worldwide',
 };
 
-/** Resized copies (originals untouched) of real photos already used on these pages. */
-export const SOCIAL_IMAGES = {
-  milan: { url: `${SITE_URL}/og/milan-photoshoot.jpg`, width: 1200, height: 750, alt: 'Duomo di Milano' },
-  work: { url: `${SITE_URL}/og/work.jpg`, width: 1200, height: 685, alt: 'Fashion portrait by MEOCY' },
-} satisfies Record<string, SocialImage>;
 
 export const pageUrl = (path: string) => (path === '/' ? SITE_URL : `${SITE_URL}${path}`);
 

@@ -1,23 +1,26 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
+import { Page, Heading, wrap } from '../../components/Ui';
+import { CallToAction } from '../../components/Sections';
+import { faqs } from '../../data/agency';
 import { pageMetadata } from '../../lib/seo';
-import { Nav } from '../../components/Nav';
-import { Footer } from '../../components/Footer';
-import { FaqPage } from '../../components/FaqPage';
 
-export const metadata: Metadata = pageMetadata({
-  path: '/faq',
-  title: 'How It Works & FAQ — Photography & Video in Milan | MEOCY',
-  description:
-    'How a MEOCY production works, delivery times and answers to common questions about photography and video shoots in Milan.',
-  indexable: true,
-});
+export const metadata: Metadata = pageMetadata({ path: '/faq', title: 'FAQ — MEOCY Digital Agency', description: 'Answers about projects, assets, pricing, delivery and revisions.' });
 
 export default function Faq() {
   return (
-    <div className="min-h-full w-full bg-paper font-sans text-ink">
-      <Nav />
-      <FaqPage />
-      <Footer />
-    </div>
+    <Page>
+      <section className={`${wrap} py-16 sm:py-24`}>
+        <Heading as="h1" eyebrow="FAQ" title="Good to know." />
+        <div className="mt-10 max-w-3xl divide-y divide-mist border-y border-mist">
+          {faqs.map(([q, a]) => (
+            <details key={q} className="group py-5">
+              <summary className="cursor-pointer font-semibold">{q}</summary>
+              <p className="mt-3 leading-relaxed text-slate2">{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <CallToAction />
+    </Page>
   );
 }

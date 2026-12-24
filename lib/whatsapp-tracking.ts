@@ -6,19 +6,7 @@ import { useCallback } from 'react';
 import { useConsent } from '../contexts/ConsentContext';
 import { ANALYTICS_ENABLED } from './analytics-gate';
 
-export type WhatsAppCtaLocation =
-  | 'milan_hero'
-  | 'paris_hero'
-  | 'milan_booking_confirmation'
-  | 'paris_booking_confirmation'
-  | 'footer_icon'
-  | 'footer_phone'
-  | 'contact_phone'
-  | 'contact_icon'
-  | 'about_phone'
-  | 'about_icon';
-
-export type ShootCity = 'milan' | 'paris';
+export type WhatsAppCtaLocation = 'footer' | 'contact' | 'request_confirmation';
 
 type Gtag = (...args: unknown[]) => void;
 type Fbq = (cmd: string, event: string) => void;
@@ -27,14 +15,14 @@ type Fbq = (cmd: string, event: string) => void;
 const DEDUPE_MS = 1000;
 let lastClick: { location: WhatsAppCtaLocation; at: number } | null = null;
 
-/** Returns an onClick-safe function: track(ctaLocation, shootCity?). */
+/** Returns an onClick-safe function: track(ctaLocation). */
 export function useWhatsAppClickTracking() {
   const { preferences } = useConsent();
   const analytics = preferences?.analytics === true;
   const marketing = preferences?.marketing === true;
 
   return useCallback(
-    (ctaLocation: WhatsAppCtaLocation, shootCity?: ShootCity) => {
+    (ctaLocation: WhatsAppCtaLocation) => {
       if (!ANALYTICS_ENABLED || typeof window === 'undefined') return;
 
       const now = Date.now();
@@ -48,7 +36,6 @@ export function useWhatsAppClickTracking() {
             gtag('event', 'whatsapp_click', {
               page_path: window.location.pathname,
               cta_location: ctaLocation,
-              ...(shootCity ? { shoot_city: shootCity } : {}),
             });
           } catch {
             // Analytics must never block WhatsApp

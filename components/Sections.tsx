@@ -1,0 +1,104 @@
+import React from 'react';
+import Link from 'next/link';
+import { monthlyPackages, priceNote, projectPackages, reasons, services, steps } from '../data/agency';
+import { Button, Eyebrow, Heading, h2, wrap } from './Ui';
+
+export function ServiceCards() {
+  const cards = [['01', services[0]], ['02', { ...services[1], title: 'Motion & Video', line: 'Product ads and animation' }], ['03', services[4]]] as const;
+  return (
+    <section className={`${wrap} py-20 sm:py-28`}>
+      <Heading eyebrow="Services" title="What can we create for you?" />
+      <div className="mt-10 grid gap-4 md:grid-cols-3">
+        {cards.map(([n, s]) => (
+          <Link key={n} href={`/services#${s.id}`} className="group rounded-xl2 border border-mist bg-chalk p-7 transition-colors hover:border-ink">
+            <p className="text-[12px] font-semibold text-slate2">{n}</p>
+            <h3 className="mt-10 font-display text-3xl">{s.title}</h3>
+            <p className="mt-2 text-slate2">{s.line}</p>
+            <p className="mt-6 text-[14px] font-medium underline decoration-accent decoration-2 underline-offset-4">Explore ↗</p>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Slogans() {
+  return (
+    <section className="bg-accent py-16 sm:py-24">
+      <div className={wrap}>
+        {['Get noticed.', 'Build recognition.', 'Make an impression.', 'Stay remembered.'].map((w, i) => (
+          <p key={w} className={`font-display text-[clamp(2.4rem,8vw,6rem)] leading-[1.05] ${i % 2 ? 'italic sm:text-right' : ''}`}>{w}</p>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Steps() {
+  return (
+    <section className={`${wrap} py-20 sm:py-28`}>
+      <Heading eyebrow="How it works" title="From your idea to the final delivery." />
+      <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((s, i) => (
+          <li key={s.title} className="rounded-xl2 border border-mist bg-chalk p-6">
+            <p className="font-display text-4xl">0{i + 1}</p>
+            <h3 className="mt-5 font-semibold">{s.title}</h3>
+            <p className="mt-2 text-[14.5px] leading-relaxed text-slate2">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export function Reasons() {
+  return (
+    <section className="bg-ink py-20 text-chalk sm:py-28">
+      <div className={wrap}>
+        <h2 className={h2}>Why work with MEOCY?</h2>
+        <ul className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {reasons.map(([t, b]) => (
+            <li key={t} className="border-t border-white/15 pt-4">
+              <h3 className="font-semibold text-accent">{t}</h3><p className="mt-1 text-chalk/75">{b}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Cards({ list, suffix }: { list: typeof projectPackages; suffix?: string }) {
+  return (
+    <div className="mt-8 grid gap-4 md:grid-cols-3">
+      {list.map((p) => (
+        <div key={p.id} className={`flex flex-col rounded-xl2 border p-7 ${p.best ? 'border-ink bg-accent' : 'border-mist bg-chalk'}`}>
+          <h3 className="font-semibold">{p.name}</h3>
+          <p className="mt-3 font-display text-5xl">{p.price}<span className="font-sans text-[14px]">{suffix}</span></p>
+          <ul className="my-6 flex-1 space-y-2 text-[14.5px]">{p.features.map((f) => <li key={f}>✓ {f}</li>)}</ul>
+          <Button href={`/contact?package=${p.id}`} tone="ink">Start a Project ↗</Button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function Pricing({ as = 'h2' }: { as?: 'h1' | 'h2' }) {
+  return (
+    <section className={`${wrap} py-20 sm:py-28`}>
+      <Heading as={as} eyebrow="Pricing" title="Know the cost before we start." />
+      <div className="mt-10"><Eyebrow>Per project</Eyebrow><Cards list={projectPackages} /></div>
+      <div className="mt-14"><Eyebrow>Monthly content</Eyebrow><Cards list={monthlyPackages} suffix=" / month" /></div>
+      <p className="mt-6 max-w-2xl text-[14px] text-slate2">{priceNote}</p>
+    </section>
+  );
+}
+
+export function CallToAction() {
+  return (
+    <section className={`${wrap} py-20 text-center`}>
+      <p className="mx-auto max-w-3xl font-display text-[clamp(2rem,5vw,3.6rem)] leading-[1.05]">Your product. Our creativity. Anywhere.</p>
+      <div className="mt-8"><Button href="/contact">Start a Project ↗</Button></div>
+    </section>
+  );
+}

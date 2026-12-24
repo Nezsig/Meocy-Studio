@@ -1,22 +1,19 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
+import { Page, wrap } from '../../components/Ui';
 import { pageMetadata } from '../../lib/seo';
-import { Nav } from '../../components/Nav';
-import { Footer } from '../../components/Footer';
-import { LegalPolicyPage } from '../../components/LegalPolicyPage';
 
-export const metadata: Metadata = pageMetadata({
-  path: '/cookie-policy',
-  title: 'Cookie Policy — MEOCY',
-  description:
-    'Cookie Policy for meocy.com: what the site stores in your browser, and optional analytics and marketing tools that run only with your consent.',
-});
+export const metadata: Metadata = pageMetadata({ path: '/cookie-policy', title: 'Cookie Policy — MEOCY', description: 'How meocy.com uses cookies and browser storage.' });
 
-export default function CookiePolicy() {
+export default function Cookies() {
   return (
-    <div className="min-h-full w-full bg-paper font-sans text-ink">
-      <Nav />
-      <LegalPolicyPage policy="cookiePolicy" />
-      <Footer />
-    </div>
+    <Page>
+      <div className={`${wrap} py-16 sm:py-24`}><div className="max-w-2xl space-y-5 leading-relaxed text-slate2">
+        <h1 className="font-display text-5xl text-ink">Cookie Policy</h1>
+        <p>Essential storage keeps your consent choices (meocy-consent and meocy-consent-dismissed).</p>
+        <p>Analytics (Google Analytics 4) and marketing (Meta Pixel) are optional, off by default, and load only after you enable them.</p>
+        <p>If you consent, campaign details (meocy_attribution) are stored for the current browser tab only.</p>
+        <p>You can change your choice at any time with “Cookie settings” in the footer.</p>
+      </div></div>
+    </Page>
   );
 }

@@ -1,24 +1,20 @@
-import { Metadata } from 'next';
-import { pageMetadata, SOCIAL_IMAGES } from '../../lib/seo';
-import { Nav } from '../../components/Nav';
-import { Footer } from '../../components/Footer';
-import { WorkGallery } from '../../components/WorkGallery';
+import type { Metadata } from 'next';
+import { Page, Heading, wrap } from '../../components/Ui';
+import { WorkGrid } from '../../components/WorkGrid';
+import { CallToAction } from '../../components/Sections';
+import { pageMetadata } from '../../lib/seo';
 
-export const metadata: Metadata = pageMetadata({
-  path: '/work',
-  title: 'Selected Work — Photography & Video in Milan | MEOCY',
-  description:
-    'A selection of photography and video created for brands, businesses, fashion, products and people in Milan.',
-  image: SOCIAL_IMAGES.work,
-  indexable: true,
-});
+export const metadata: Metadata = pageMetadata({ path: '/work', title: 'Our Work — MEOCY Digital Agency', description: 'Concept projects in motion, advertising, social media and branding by MEOCY.' });
 
-export default function WorkPage() {
+export default function Work() {
   return (
-    <div className="min-h-full w-full bg-paper font-sans text-ink">
-      <Nav />
-      <WorkGallery />
-      <Footer />
-    </div>
+    <Page>
+      <section className={`${wrap} py-16 sm:py-24`}>
+        <Heading as="h1" eyebrow="Our work" title="Ideas, set in motion." />
+        <p className="mt-4 max-w-xl text-slate2">Concept projects are our own samples, not client commissions.</p>
+        <WorkGrid />
+      </section>
+      <CallToAction />
+    </Page>
   );
 }
