@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Page as Shell, Button, Eyebrow, Heading, wrap } from '../components/Ui';
 import { CallToAction, Reasons, ServiceCards, Slogans, Steps } from '../components/Sections';
 import { WorkGrid } from '../components/WorkGrid';
+import { Video } from '../components/Video';
 import { showreel } from '../data/agency';
 import { organizationJsonLd, pageMetadata, websiteJsonLd } from '../lib/seo';
 
@@ -27,15 +28,7 @@ export default function Home() {
             <Button href="/work" tone="line">Explore Our Work</Button>
           </div>
         </div>
-        {showreel ? (
-          <video src={showreel} autoPlay muted loop playsInline className="aspect-[4/5] w-full rounded-xl2 object-cover" />
-        ) : (
-          <div aria-hidden className="grid aspect-[4/5] max-h-[560px] w-full content-center justify-items-center rounded-xl2 bg-ink text-center">
-            {['Social', 'Motion', 'Product', 'Brand'].map((w, i) => (
-              <span key={w} className={`word block font-display text-[clamp(3rem,8vw,5.4rem)] italic leading-[1.05] ${i % 2 ? 'text-chalk' : 'text-accent'}`} style={{ animationDelay: `${i * -0.8}s` }}>{w}</span>
-            ))}
-          </div>
-        )}
+        <Video src={showreel} label="MEOCY agency showreel" className="mx-auto w-full max-w-[340px]" />
       </section>
       <ServiceCards />
       <Slogans />

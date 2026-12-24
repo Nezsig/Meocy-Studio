@@ -1,23 +1,13 @@
 'use client';
 import React, { useState } from 'react';
-import Image from 'next/image';
+import { Video } from './Video';
 import { projects, type Category, type Project } from '../data/agency';
 
 const filters: ('All' | Category)[] = ['All', 'Motion', 'Advertising', 'Social Media', 'Branding'];
-const tones = ['bg-ink text-accent', 'bg-accent text-ink', 'bg-chalk text-ink border border-mist'];
-
-function Tile({ p, i }: { p: Project; i: number }) {
+function Tile({ p }: { p: Project }) {
   return (
     <li>
-      <div className={`relative grid aspect-[4/5] place-items-center overflow-hidden rounded-xl2 ${tones[i % 3]}`}>
-        {p.video ? (
-          <video src={p.video} poster={p.image} controls muted loop playsInline preload="metadata" className="h-full w-full object-cover" />
-        ) : p.image ? (
-          <Image src={p.image} alt={p.title} fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover" />
-        ) : (
-          <span aria-hidden className="word font-display text-[clamp(2rem,7vw,3.6rem)] italic">{p.word}</span>
-        )}
-      </div>
+      <Video src={`/video/${p.slug}.mp4`} label={p.title} />
       <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate2">Concept Project</p>
       <h3 className="font-semibold">{p.title}</h3>
       <p className="text-[14px] text-slate2">{p.kind}</p>
@@ -39,7 +29,7 @@ export function WorkGrid({ limit }: { limit?: number }) {
         </div>
       )}
       <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {list.map((p, i) => <Tile key={p.title} p={p} i={i} />)}
+        {list.map((p) => <Tile key={p.slug} p={p} />)}
       </ul>
     </>
   );

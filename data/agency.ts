@@ -16,8 +16,7 @@ export const navLinks = [
   { href: '/contact', label: 'Contact' },
 ];
 
-/** Put a muted loop in public/video/ and set its path here to show it in the hero. */
-export const showreel: string | null = null;
+export const showreel = '/video/reel.mp4';
 
 export const services = [
   { id: 'social', title: 'Social Media Content', line: 'Reels, posts and campaigns', items: ['Instagram Reels', 'Facebook Content', 'Social Media Posts', 'Promotional Campaigns', 'Story Design'] },
@@ -59,22 +58,21 @@ export const reasons = [
 ];
 
 export type Category = 'Motion' | 'Advertising' | 'Social Media' | 'Branding';
-export interface Project { title: string; kind: string; categories: Category[]; word: string; image?: string; video?: string }
+export interface Project { title: string; kind: string; categories: Category[]; slug: string }
 
-// Concept projects are MEOCY's own samples, not client work. Add `video: '/video/x.mp4'` when a sample is ready.
+// Concept projects are MEOCY's own samples, not client work. Each needs public/video/<slug>.mp4 and <slug>.jpg.
 export const projects: Project[] = [
-  { title: 'Energy Drink', kind: 'Product Advertising', categories: ['Advertising'], word: 'CHARGE' },
-  { title: 'Luxury Perfume', kind: 'Motion Commercial', categories: ['Motion', 'Advertising'], word: 'AURA' },
-  { title: 'Luxury Burger', kind: 'Food Advertising', categories: ['Advertising'], word: 'BITE' },
-  { title: 'Premium Watch', kind: 'Luxury Advertising', categories: ['Advertising'], word: 'TIME' },
-  { title: 'Fashion Collection', kind: 'Social Media', categories: ['Social Media'], word: 'STYLE' },
-  { title: 'Coffee Brand', kind: 'Product Advertising', categories: ['Advertising'], word: 'BREW' },
-  { title: 'Gym Campaign', kind: 'Social Media', categories: ['Social Media'], word: 'PUSH' },
-  { title: 'Tech Headphones', kind: 'Product Motion', categories: ['Motion', 'Advertising'], word: 'SOUND' },
-  { title: 'Kinetic Typography', kind: 'Motion Graphics', categories: ['Motion'], word: 'MOVE' },
-  { title: 'Corporate Identity', kind: 'Branding', categories: ['Branding'], word: 'FORM' },
-  { title: 'Logo Animation', kind: 'Motion Design', categories: ['Motion', 'Branding'], word: 'MEOCY' },
-  { title: 'MEOCY Agency Reel', kind: 'Showreel', categories: ['Motion'], word: 'REEL' },
+  { title: 'Product Serum', kind: 'Product Advertising', categories: ['Advertising', 'Motion'], slug: 'serum' },
+  { title: 'Your Photo In Motion', kind: 'Drink Campaign', categories: ['Social Media', 'Advertising'], slug: 'photo-in-motion' },
+  { title: 'Brand World', kind: 'Brand Identity', categories: ['Branding', 'Motion'], slug: 'brand-in-25' },
+  { title: 'MEOCY In Motion', kind: 'Motion Design', categories: ['Motion', 'Branding'], slug: 'in-motion' },
+  { title: 'Forma', kind: '3D Brand Film', categories: ['Motion', 'Branding'], slug: 'forma' },
+  { title: 'Agency Showreel', kind: 'Showreel', categories: ['Motion', 'Social Media'], slug: 'reel' },
+  { title: 'Mono', kind: 'Monochrome Identity', categories: ['Branding'], slug: 'mono' },
+  { title: 'Identity II', kind: 'Brand Identity', categories: ['Branding'], slug: 'identity-2' },
+  { title: 'Identity', kind: 'Brand Identity', categories: ['Branding'], slug: 'identity' },
+  { title: 'Signature', kind: 'Logo Animation', categories: ['Motion'], slug: 'signature' },
+  { title: 'Digital Lab Outro', kind: 'Logo Animation', categories: ['Motion'], slug: 'lab-outro' },
 ];
 
 export const faqs = [

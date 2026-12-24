@@ -86,7 +86,3 @@ input[type='range']:focus-visible::-webkit-slider-thumb {
   }
 }
 
-/* Agency placeholders until concept videos are added. */
-.word { animation: word-in 3.2s ease-in-out infinite alternate; }
-@keyframes word-in { from { letter-spacing: 0.04em; transform: translateY(6px); } to { letter-spacing: -0.04em; transform: translateY(-6px); } }
-@media (prefers-reduced-motion: reduce) { .word { animation: none; } }
