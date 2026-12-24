@@ -106,7 +106,7 @@ export function ProjectForm() {
         <Field name="name" label="Full name" required max={100} />
         <Field name="email" label="Email" type="email" required max={254} />
         <Field name="whatsapp" label="WhatsApp" type="tel" />
-        <Field name="business" label="Business name" required />
+        <Field name="business" label="Business name" />
       </Step>
       <details className="mt-8">
         <summary className="cursor-pointer font-semibold">Additional details (optional)</summary>

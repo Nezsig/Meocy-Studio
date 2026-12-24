@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Page as Shell, Button, Eyebrow, Heading, wrap } from '../components/Ui';
-import { CallToAction, FaqList, PricingPreview, TrustPoints, Reasons, ServiceCards, Slogans, Steps } from '../components/Sections';
+import { CallToAction, FaqList, PricingPreview, TrustPoints, BeforeAfter, Reasons, ServiceCards, Slogans, Steps } from '../components/Sections';
 import { WorkGrid } from '../components/WorkGrid';
 import { Video } from '../components/Video';
 import { showreel } from '../data/agency';
@@ -32,6 +32,7 @@ export default function Home() {
         <Video src={showreel} label="MEOCY agency showreel" className="mx-auto w-full max-w-[340px]" />
       </section>
       <TrustPoints />
+      <BeforeAfter />
       <section className={`${wrap} py-20 sm:py-28`}>
         <Heading eyebrow="Selected work" title="Concepts in motion." />
         <WorkGrid limit={8} />

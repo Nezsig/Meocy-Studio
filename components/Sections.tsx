@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { faqs, monthlyPackages, priceNote, projectPackages, reasons, services, steps } from '../data/agency';
+import { beforeAfter, faqs, monthlyPackages, priceNote, projectPackages, reasons, services, steps } from '../data/agency';
 import { Button, Eyebrow, Heading, h2, wrap } from './Ui';
 
 export function ServiceCards() {
@@ -135,5 +135,32 @@ export function FaqList({ limit }: { limit?: number }) {
         </details>
       ))}
     </div>
+  );
+}
+
+export function BeforeAfter() {
+  if (beforeAfter.length === 0) return null;
+  return (
+    <section className={`${wrap} py-20 sm:py-28`}>
+      <Heading eyebrow="Before & after" title="One photo. A complete commercial." />
+      <ul className="mt-10 grid gap-8 lg:grid-cols-2">
+        {beforeAfter.map((x) => (
+          <li key={x.title}>
+            <div className="grid grid-cols-2 gap-3">
+              <figure>
+                <img src={x.before} alt={`${x.title}: original photo`} loading="lazy" className="aspect-[9/16] w-full rounded-xl2 object-cover" />
+                <figcaption className="mt-2 text-[13px] font-semibold">Before</figcaption>
+              </figure>
+              <figure>
+                <video src={x.after} controls muted playsInline preload="metadata" aria-label={`${x.title}: finished commercial`} className="aspect-[9/16] w-full rounded-xl2 bg-ink object-cover" />
+                <figcaption className="mt-2 text-[13px] font-semibold">After</figcaption>
+              </figure>
+            </div>
+            <h3 className="mt-3 font-semibold">{x.title}</h3>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-8"><Button href="/contact?service=Product%20Advertisement">Turn My Photo Into an Ad ↗</Button></div>
+    </section>
   );
 }

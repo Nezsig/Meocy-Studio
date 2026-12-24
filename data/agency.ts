@@ -85,6 +85,14 @@ export const faqs = [
   ['How long does delivery take?', 'Starter takes 4 days, Professional 6 days and Premium 10 days. Larger projects get a timeline in the quotation.'],
   ['How many revisions are included?', 'One for Starter, two for Professional and three for Premium.'],
   ['Do I pay when I submit a request?', 'No. Submitting a request costs nothing. Payment terms are set out in your quotation.'],
+  ['Can I use the video for paid advertising?', 'Tell us you plan to run it as an ad. Commercial usage depends on the agreed scope and the licences of any assets used, and is confirmed in your quotation.'],
+  ['Is music included?', 'Music depends on the project and its licence. Your quotation states what is included and where it may be used.'],
+  ['Is sound design included?', 'Tell us what you need in your request. Your quotation states what sound design is included.'],
+  ['Do I get the editable source files?', 'Your quotation lists the files you will receive. If you need editable source files, ask for them before we start.'],
+  ['Can you deliver in 4K?', 'It depends on the project and the quality of your source files. Ask in your request and we will confirm before you approve.'],
+  ['Can my project stay confidential?', 'Yes, if we agree it in writing before we start. We will then not show the work in our portfolio or on social media.'],
+  ['What if I cancel, or want a refund?', 'Tell us as early as possible. Cancellation and refund conditions are set out in your quotation, and your legal rights are not affected.'],
+  ['Can I pay from another country?', 'We work with clients worldwide. The available payment methods are confirmed in your quotation before you pay anything.'],
   ['What is a concept project?', 'A sample we designed ourselves to show a style or format. It was not commissioned by a client.'],
 ];
 
@@ -96,7 +104,7 @@ const projectOption = (p: (typeof projectPackages)[number]) => `${p.name} (${p.p
 const monthlyOption = (p: (typeof monthlyPackages)[number]) => `${p.name} monthly (${p.price})`;
 
 export function packagesFor(service: string): string[] {
-  if (service === 'Monthly Content') return monthlyPackages.map(monthlyOption);
+  if (service === 'Monthly Content') return ['Not sure yet', ...monthlyPackages.map(monthlyOption)];
   if (['Product Advertisement', 'Motion Graphics', 'Social Media Content'].includes(service)) {
     return ['Not sure yet', ...projectPackages.map(projectOption), 'Custom quote'];
   }
@@ -111,3 +119,27 @@ export function selectionForPackage(id: string | null) {
   if (project) return { service: 'Product Advertisement', pack: projectOption(project) };
   return null;
 }
+
+/**
+ * Proposed package terms. NOT shown on the site until the owner confirms music and asset
+ * licensing, production capability, and monthly reel length and revision limits.
+ * To publish: set TERMS_CONFIRMED to true.
+ */
+const TERMS_CONFIRMED = false;
+
+const proposed: Record<string, string[]> = {
+  starter: ['10 second video', 'Full HD', 'Basic motion graphics', 'Basic sound design', 'Optional licensed music', '1 revision', '1 aspect ratio: 9:16, 1:1 or 16:9', 'Delivery in 4 days'],
+  professional: ['20 second video', 'Full HD', 'Standard product animation', 'Standard sound design', 'Licensed music', '2 revisions', '2 aspect ratios', 'Delivery in 6 days'],
+  premium: ['30 second video', '4K available, subject to source quality', 'Advanced product animation', 'Advanced sound design', 'Licensed music', '3 revisions', '3 aspect ratios: 9:16, 1:1 and 16:9', 'Delivery in 10 days'],
+  business: ['12 short reels', '12 social media posts', 'Monthly content calendar', 'Priority delivery', 'Campaign planning', 'Monthly creative review', 'Brand consistency review'],
+};
+
+if (TERMS_CONFIRMED) {
+  for (const p of [...projectPackages, ...monthlyPackages]) p.features = proposed[p.id] ?? p.features;
+}
+
+/**
+ * Before / after pairs. The section stays hidden while this list is empty.
+ * Add only a genuine original product photo and the commercial actually made from it.
+ */
+export const beforeAfter: { title: string; before: string; after: string }[] = [];

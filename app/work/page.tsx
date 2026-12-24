@@ -12,6 +12,7 @@ export default function Work() {
       <section className={`${wrap} py-16 sm:py-24`}>
         <Heading as="h1" eyebrow="Our work" title="Ideas, set in motion." />
         <p className="mt-4 max-w-xl text-slate2">Concept projects are our own samples, not client commissions.</p>
+        <h2 className="sr-only">Projects</h2>
         <WorkGrid />
       </section>
       <CallToAction />

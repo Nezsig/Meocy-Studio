@@ -35,7 +35,7 @@ export async function POST(req: Request) {
 
     const v: Record<string, string> = {};
     for (const [key, , max] of FIELDS) v[key] = typeof body[key] === 'string' ? body[key].trim().slice(0, max) : '';
-    if (v.name.length < 2 || !EMAIL_RE.test(v.email) || !v.business || v.description.length < 10) {
+    if (v.name.length < 2 || !EMAIL_RE.test(v.email) || v.description.length < 10) {
       return NextResponse.json({ error: 'Missing or invalid fields' }, { status: 400 });
     }
     if (limited(req.headers.get('x-forwarded-for')?.split(',')[0] ?? 'unknown')) {
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
       from: 'MEOCY <hello@meocy.com>',
       to: ['hello@meocy.com', 'meocystudio@gmail.com'],
       replyTo: v.email,
-      subject: `${ref} New project request — ${v.business.replace(/[\r\n]+/g, ' ')}`,
+      subject: `${ref} New project request — ${(v.business || v.name).replace(/[\r\n]+/g, ' ')}`,
       html: `<table>${table}</table>`,
     });
     if (sent.error) throw new Error(sent.error.message);
