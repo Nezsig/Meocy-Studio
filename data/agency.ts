@@ -19,18 +19,18 @@ export const navLinks = [
 export const showreel = '/video/reel.mp4';
 
 export const services = [
-  { id: 'social', title: 'Social Media Content', line: 'Reels, posts and campaigns', items: ['Instagram Reels', 'Facebook Content', 'Social Media Posts', 'Promotional Campaigns', 'Story Design'] },
-  { id: 'motion', title: 'Motion Graphics', line: 'Animation that moves your message', items: ['Kinetic Typography', '2D Animation', 'Animated Posters', 'Logo Animation', 'Explainer Videos'] },
-  { id: 'advertising', title: 'Product Advertising', line: 'Product ads and launch videos', items: ['Product Commercials', 'Food Advertisements', 'Fashion Campaigns', 'Luxury Product Videos', 'Product Launch Videos'] },
-  { id: 'editing', title: 'Video Editing', line: 'Your footage, finished', items: ['Short-form Video Editing', 'Corporate Videos', 'Colour Grading', 'Promotional Videos', 'YouTube Editing'] },
-  { id: 'branding', title: 'Brand Identity', line: 'Logos and visual identities', items: ['Logo Design', 'Brand Guidelines', 'Colour Systems', 'Typography', 'Business Stationery', 'Brand Mockups'] },
-  { id: 'monthly', title: 'Monthly Creative Content', line: 'Ongoing support for your brand', items: ['Monthly Content Packages', 'Promotional Reels', 'Campaign Visuals', 'Seasonal Promotions', 'Ongoing Creative Support'] },
+  { id: 'social', title: 'Social Media Content', line: 'Reels, posts and campaigns', about: 'Posts and reels that keep your brand active and recognisable.', gets: ['Creative concept', 'Branded layouts', 'Platform-ready export'], option: 'Social Media Content', examples: '/work', items: ['Instagram Reels', 'Facebook Content', 'Social Media Posts', 'Promotional Campaigns', 'Story Design'] },
+  { id: 'motion', title: 'Motion Graphics', line: 'Animation that moves your message', about: 'Animation that explains, announces and gets attention.', gets: ['Custom animation', 'Branded typography', 'Platform-ready export'], option: 'Motion Graphics', examples: '/work', items: ['Kinetic Typography', '2D Animation', 'Animated Posters', 'Logo Animation', 'Explainer Videos'] },
+  { id: 'advertising', title: 'Product Advertising', line: 'Product ads and launch videos', about: 'Turn your existing product photos into engaging commercials for social media, websites and campaigns.', gets: ['Custom creative concept', 'Product animation', 'Branded typography', 'Colour grading', 'Platform-ready export'], option: 'Product Advertisement', examples: '/work', items: ['Product Commercials', 'Food Advertisements', 'Fashion Campaigns', 'Luxury Product Videos', 'Product Launch Videos'] },
+  { id: 'editing', title: 'Video Editing', line: 'Your footage, finished', about: 'Send us your raw footage and get a finished, ready-to-publish video.', gets: ['Editing and pacing', 'Colour grading', 'Platform-ready export'], option: 'Video Editing', examples: '/work', items: ['Short-form Video Editing', 'Corporate Videos', 'Colour Grading', 'Promotional Videos', 'YouTube Editing'] },
+  { id: 'branding', title: 'Brand Identity', line: 'Logos and visual identities', about: 'A consistent identity your customers can recognise everywhere.', gets: ['Logo design', 'Colour and type system', 'Brand mockups'], option: 'Logo & Branding', examples: '/work', items: ['Logo Design', 'Brand Guidelines', 'Colour Systems', 'Typography', 'Business Stationery', 'Brand Mockups'] },
+  { id: 'monthly', title: 'Monthly Creative Content', line: 'Ongoing support for your brand', about: 'A steady flow of reels and posts, planned month by month.', gets: ['Short reels', 'Posts', 'Seasonal promotions'], option: 'Monthly Content', examples: '/pricing', items: ['Monthly Content Packages', 'Promotional Reels', 'Campaign Visuals', 'Seasonal Promotions', 'Ongoing Creative Support'] },
 ];
 
 export const projectPackages = [
-  { id: 'starter', name: 'Starter', price: '€49', best: false, features: ['10 second video', 'Motion graphics', 'Basic custom concept', '1 revision', '1 format', 'Delivery in 4 days'] },
-  { id: 'professional', name: 'Professional', price: '€99', best: true, features: ['20 second video', 'Motion graphics', 'Custom concept', 'Basic product animation', '2 revisions', '2 formats', 'Delivery in 6 days'] },
-  { id: 'premium', name: 'Premium', price: '€199', best: false, features: ['30 second video', 'Motion graphics', 'Custom concept', 'Advanced product animation', '3 revisions', '3 formats', 'Delivery in 10 days'] },
+  { id: 'starter', name: 'Starter', price: '€49', best: false, features: ['10 second video', 'Motion graphics', 'Basic custom concept', '1 revision', '1 format: 9:16, 1:1 or 16:9', 'Delivery in 4 days'] },
+  { id: 'professional', name: 'Professional', price: '€99', best: true, features: ['20 second video', 'Motion graphics', 'Custom concept', 'Basic product animation', '2 revisions', '2 formats: 9:16, 1:1 or 16:9', 'Delivery in 6 days'] },
+  { id: 'premium', name: 'Premium', price: '€199', best: false, features: ['30 second video', 'Motion graphics', 'Custom concept', 'Advanced product animation', '3 revisions', '3 formats: 9:16, 1:1 and 16:9', 'Delivery in 10 days'] },
 ];
 
 export const monthlyPackages = [
@@ -58,24 +58,27 @@ export const reasons = [
 ];
 
 export type Category = 'Motion' | 'Advertising' | 'Social Media' | 'Branding';
-export interface Project { title: string; kind: string; categories: Category[]; slug: string }
+export interface Project { title: string; kind: string; categories: Category[]; slug: string; seconds: number }
 
 // Concept projects are MEOCY's own samples, not client work. Each needs public/video/<slug>.mp4 and <slug>.jpg.
 export const projects: Project[] = [
-  { title: 'Product Serum', kind: 'Product Advertising', categories: ['Advertising', 'Motion'], slug: 'serum' },
-  { title: 'Your Photo In Motion', kind: 'Drink Campaign', categories: ['Social Media', 'Advertising'], slug: 'photo-in-motion' },
-  { title: 'Brand World', kind: 'Brand Identity', categories: ['Branding', 'Motion'], slug: 'brand-in-25' },
-  { title: 'MEOCY In Motion', kind: 'Motion Design', categories: ['Motion', 'Branding'], slug: 'in-motion' },
-  { title: 'Forma', kind: '3D Brand Film', categories: ['Motion', 'Branding'], slug: 'forma' },
-  { title: 'Agency Showreel', kind: 'Showreel', categories: ['Motion', 'Social Media'], slug: 'reel' },
-  { title: 'Mono', kind: 'Monochrome Identity', categories: ['Branding'], slug: 'mono' },
-  { title: 'Identity II', kind: 'Brand Identity', categories: ['Branding'], slug: 'identity-2' },
-  { title: 'Identity', kind: 'Brand Identity', categories: ['Branding'], slug: 'identity' },
-  { title: 'Signature', kind: 'Logo Animation', categories: ['Motion'], slug: 'signature' },
-  { title: 'Digital Lab Outro', kind: 'Logo Animation', categories: ['Motion'], slug: 'lab-outro' },
+  { title: 'B12 + B5 Serum', kind: 'Skincare Campaign', categories: ['Advertising', 'Motion'], slug: 'serum', seconds: 16 },
+  { title: 'Lime Drink', kind: 'Product Commercial', categories: ['Social Media', 'Advertising'], slug: 'photo-in-motion', seconds: 23 },
+  { title: 'Brand World', kind: 'Brand Identity System', categories: ['Branding', 'Motion'], slug: 'brand-in-25', seconds: 30 },
+  { title: 'MEOCY In Motion', kind: 'Motion Design', categories: ['Motion', 'Branding'], slug: 'in-motion', seconds: 12 },
+  { title: 'Forma', kind: '3D Brand Film', categories: ['Motion', 'Branding'], slug: 'forma', seconds: 12 },
+  { title: 'Agency Showreel', kind: 'Showreel', categories: ['Motion', 'Social Media'], slug: 'reel', seconds: 10 },
+  { title: 'Monochrome Brand Campaign', kind: 'Brand Identity', categories: ['Branding'], slug: 'mono', seconds: 10 },
+  { title: 'Corporate Identity System', kind: 'Brand Identity', categories: ['Branding'], slug: 'identity-2', seconds: 9 },
+  { title: 'Identity Reveal', kind: 'Brand Identity', categories: ['Branding'], slug: 'identity', seconds: 12 },
+  { title: 'Signature Logo Reveal', kind: 'Logo Animation', categories: ['Motion'], slug: 'signature', seconds: 5 },
+  { title: 'Digital Lab Outro', kind: 'Logo Animation', categories: ['Motion'], slug: 'lab-outro', seconds: 5 },
 ];
 
 export const faqs = [
+  ['Can you create a commercial from a single product photo?', 'Yes. A clear product photo and your logo are enough to start. More angles give us more options.'],
+  ['Do I need to ship my product to you?', 'No. For motion and advertising projects we work from the photos, footage and files you send online.'],
+  ['Can I order more than one video?', 'Yes. Tell us how many you need in your request, or choose a monthly package.'],
   ['Can you work with businesses outside Italy?', 'Yes. Everything runs online: you send your brief and assets, we send previews and final files.'],
   ['What do I need to send?', 'Your logo, product photos or footage, brand guidelines if you have them, and any reference videos you like. A Drive or Dropbox link is ideal.'],
   ['How much does a project cost?', 'Project videos start at €49 and monthly content at €249. You receive a quotation to approve before production starts.'],
@@ -85,7 +88,26 @@ export const faqs = [
   ['What is a concept project?', 'A sample we designed ourselves to show a style or format. It was not commissioned by a client.'],
 ];
 
-// Project request form options (also validated by /api/project).
-export const serviceOptions = ['Social Media Content', 'Motion Graphics', 'Product Advertisement', 'Video Editing', 'Logo & Branding', 'Monthly Content', 'Other'];
-export const packageOptions = ['Not sure yet', ...projectPackages.map((p) => `${p.name} (${p.price})`), ...monthlyPackages.map((p) => `${p.name} monthly (${p.price})`)];
-export const platformOptions = ['Instagram', 'Facebook', 'TikTok', 'YouTube', 'Website', 'Other'];
+// Project request form options. The packages offered depend on the service.
+export const serviceOptions = ['Product Advertisement', 'Motion Graphics', 'Social Media Content', 'Monthly Content', 'Video Editing', 'Logo & Branding', 'Other'];
+export const platformOptions = ['Not sure', 'Instagram', 'Facebook', 'TikTok', 'YouTube', 'Website', 'Other'];
+
+const projectOption = (p: (typeof projectPackages)[number]) => `${p.name} (${p.price})`;
+const monthlyOption = (p: (typeof monthlyPackages)[number]) => `${p.name} monthly (${p.price})`;
+
+export function packagesFor(service: string): string[] {
+  if (service === 'Monthly Content') return monthlyPackages.map(monthlyOption);
+  if (['Product Advertisement', 'Motion Graphics', 'Social Media Content'].includes(service)) {
+    return ['Not sure yet', ...projectPackages.map(projectOption), 'Custom quote'];
+  }
+  return ['Custom quote'];
+}
+
+/** Service and package to preselect for a ?package= link. */
+export function selectionForPackage(id: string | null) {
+  const monthly = monthlyPackages.find((p) => p.id === id);
+  if (monthly) return { service: 'Monthly Content', pack: monthlyOption(monthly) };
+  const project = projectPackages.find((p) => p.id === id);
+  if (project) return { service: 'Product Advertisement', pack: projectOption(project) };
+  return null;
+}

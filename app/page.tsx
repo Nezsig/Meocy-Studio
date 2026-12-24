@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Page as Shell, Button, Eyebrow, Heading, wrap } from '../components/Ui';
-import { CallToAction, Reasons, ServiceCards, Slogans, Steps } from '../components/Sections';
+import { CallToAction, FaqList, PricingPreview, TrustPoints, Reasons, ServiceCards, Slogans, Steps } from '../components/Sections';
 import { WorkGrid } from '../components/WorkGrid';
 import { Video } from '../components/Video';
 import { showreel } from '../data/agency';
@@ -22,23 +22,31 @@ export default function Home() {
         <div>
           <Eyebrow>Independent digital agency · Milan / Worldwide</Eyebrow>
           <h1 className="mt-5 font-display text-[clamp(3rem,9vw,6.6rem)] leading-[0.98] tracking-tighter-display">We put brands<br /><em>in motion.</em></h1>
-          <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-slate2">We create scroll-stopping social content, motion graphics, product commercials and brand identities for businesses around the world.</p>
+          <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-slate2">Send us your product photos, logo or raw footage. We turn them into professional commercials, motion graphics and social content for your brand.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button href="/contact">Start a Project ↗</Button>
             <Button href="/work" tone="line">Explore Our Work</Button>
           </div>
+          <p className="mt-5 text-[13.5px] font-medium">Starting from €49 · Worldwide delivery · No payment to enquire</p>
         </div>
         <Video src={showreel} label="MEOCY agency showreel" className="mx-auto w-full max-w-[340px]" />
       </section>
-      <ServiceCards />
-      <Slogans />
+      <TrustPoints />
       <section className={`${wrap} py-20 sm:py-28`}>
         <Heading eyebrow="Selected work" title="Concepts in motion." />
         <WorkGrid limit={8} />
         <div className="mt-10"><Button href="/work" tone="line">See all work ↗</Button></div>
       </section>
+      <ServiceCards />
+      <Slogans />
       <Steps />
+      <PricingPreview />
       <Reasons />
+      <section className={`${wrap} py-20`}>
+        <Heading eyebrow="FAQ" title="Before you ask." />
+        <FaqList limit={4} />
+        <div className="mt-8"><Button href="/faq" tone="line">All questions ↗</Button></div>
+      </section>
       <CallToAction />
     </Shell>
   );

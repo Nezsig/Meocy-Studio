@@ -42,7 +42,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
     }
 
+    const ref = `MY-${Date.now().toString(36).slice(-6).toUpperCase()}`;
     const rows = [
+      ['Reference', ref],
       ...FIELDS.filter(([k]) => v[k]).map(([k, label]) => [label, v[k]]),
       ...attributionEmailRows(parseAttribution(body.attribution)),
     ];
@@ -53,7 +55,7 @@ export async function POST(req: Request) {
       from: 'MEOCY <hello@meocy.com>',
       to: ['hello@meocy.com', 'meocystudio@gmail.com'],
       replyTo: v.email,
-      subject: `New project request — ${v.business.replace(/[\r\n]+/g, ' ')}`,
+      subject: `${ref} New project request — ${v.business.replace(/[\r\n]+/g, ' ')}`,
       html: `<table>${table}</table>`,
     });
     if (sent.error) throw new Error(sent.error.message);
@@ -63,12 +65,12 @@ export async function POST(req: Request) {
       from: 'MEOCY <hello@meocy.com>',
       to: v.email,
       replyTo: 'hello@meocy.com',
-      subject: 'We received your project request — MEOCY',
-      html: '<p>Thank you for your project request.</p><p>We will review it and reply with a quotation. You can reply to this email to add anything.</p><p>MEOCY Digital Agency<br>meocy.com</p>',
+      subject: `We received your project request (${ref}) — MEOCY`,
+      html: `<p>Thank you for your project request. Your reference is <b>${ref}</b>.</p><p>We will review it and reply with a quotation. You can reply to this email to add anything.</p><p>MEOCY Digital Agency<br>meocy.com</p>`,
     });
     if (confirm.error) console.error('project route: confirmation failed', confirm.error);
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, ref });
   } catch (e) {
     console.error('project route error', e);
     return NextResponse.json({ error: 'Failed to send' }, { status: 500 });

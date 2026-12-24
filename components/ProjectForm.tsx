@@ -5,15 +5,15 @@ import { useConsent } from '../contexts/ConsentContext';
 import { getSubmissionAttribution } from '../lib/attribution-client';
 import { useWhatsAppClickTracking } from '../lib/whatsapp-tracking';
 import { ANALYTICS_ENABLED } from '../lib/analytics-gate';
-import { contact, monthlyPackages, packageOptions, platformOptions, projectPackages, serviceOptions } from '../data/agency';
+import { contact, packagesFor, platformOptions, projects, selectionForPackage, serviceOptions } from '../data/agency';
 
 const input = 'mt-1 w-full rounded-xl border border-mist bg-chalk px-4 py-3 text-[16px]';
 
-function Field({ name, label, type = 'text', required, area, max = 200 }: { name: string; label: string; type?: string; required?: boolean; area?: boolean; max?: number }) {
+function Field({ name, label, type = 'text', required, area, max = 200, initial }: { name: string; label: string; type?: string; required?: boolean; area?: boolean; max?: number; initial?: string }) {
   return (
     <label className={`block text-[14px] font-medium ${area ? 'sm:col-span-2' : ''}`}>
       {label}{required ? ' *' : ''}
-      {area ? <textarea name={name} required={required} minLength={required ? 10 : undefined} maxLength={3000} rows={4} className={input} />
+      {area ? <textarea name={name} required={required} minLength={required ? 10 : undefined} maxLength={3000} rows={4} defaultValue={initial} className={input} />
         : <input name={name} type={type} required={required} maxLength={max} className={input} />}
     </label>
   );
@@ -39,15 +39,26 @@ const Step = ({ n, title, children }: { n: number; title: string; children: Reac
 export function ProjectForm() {
   const { preferences } = useConsent();
   const track = useWhatsAppClickTracking();
-  const [pack, setPack] = useState(packageOptions[0]);
+  const [service, setService] = useState(serviceOptions[0]);
+  const [pack, setPack] = useState(packagesFor(serviceOptions[0])[0]);
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
+  const [ref, setRef] = useState('');
+  const [sample, setSample] = useState('');
 
-  // Preselect the package chosen on the pricing page.
+  function chooseService(next: string) {
+    setService(next);
+    setPack(packagesFor(next)[0]);
+  }
+
+  // Preselect from the link that brought the visitor here: package, service or sample video.
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('package');
-    const all = [...projectPackages, ...monthlyPackages];
-    const i = all.findIndex((p) => p.id === id);
-    if (i >= 0) setPack(packageOptions[i + 1]);
+    const q = new URLSearchParams(window.location.search);
+    const chosen = selectionForPackage(q.get('package'));
+    const project = projects.find((p) => p.slug === q.get('project'));
+    if (chosen) { setService(chosen.service); setPack(chosen.pack); return; }
+    const wanted = q.get('service') ?? (project?.categories.includes('Branding') ? 'Logo & Branding' : null);
+    if (wanted && serviceOptions.includes(wanted)) chooseService(wanted);
+    if (project) setSample(`${project.title} (${project.kind})`);
   }, []);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -57,6 +68,7 @@ export function ProjectForm() {
     try {
       const res = await fetch('/api/project', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, attribution: getSubmissionAttribution(preferences) }) });
       if (!res.ok) throw new Error();
+      setRef((await res.json()).ref ?? '');
       setState('done');
       if (ANALYTICS_ENABLED) {
         if (preferences?.analytics) (window as any).gtag?.('event', 'generate_lead');
@@ -72,6 +84,7 @@ export function ProjectForm() {
       <div role="status" className="mt-10 max-w-xl rounded-xl2 bg-accent p-8">
         <h2 className="font-display text-4xl">Request received.</h2>
         <p className="mt-3">We will review it and reply with a quotation.</p>
+        {ref && <p className="mt-3 font-semibold">Reference: {ref}</p>}
         <a className="mt-5 inline-block font-semibold underline" href={contact.whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => track('request_confirmation')}>Message us on WhatsApp</a>
       </div>
     );
@@ -79,32 +92,34 @@ export function ProjectForm() {
 
   return (
     <form onSubmit={submit} className="max-w-3xl">
-      <Step n={1} title="What do you need?">
-        <Select name="service" label="Service" options={serviceOptions} />
-        <Select name="package" label="Package" options={packageOptions} value={pack} onChange={setPack} />
+      <Step n={1} title="Your project">
+        <Select name="service" label="Service" options={serviceOptions} value={service} onChange={chooseService} />
+        <Select name="package" label="Package" options={packagesFor(service)} value={pack} onChange={setPack} />
+        <Field key={sample} name="description" label="Project description" area required initial={sample ? `I would like something like your sample "${sample}". ` : ''} />
       </Step>
-      <Step n={2} title="Your project">
-        <Field name="business" label="Business name" required />
-        <Field name="industry" label="Industry" />
-        <Field name="website" label="Website / Instagram" />
-        <Select name="platform" label="Main platform" options={platformOptions} />
-        <Field name="description" label="Project description" area required />
-        <Field name="audience" label="Target audience" />
-        <Field name="style" label="Preferred style" />
-        <Field name="duration" label="Video length" />
-        <Field name="budget" label="Budget" />
+      <Step n={2} title="Your assets">
+        <Field name="assets" label="Product files (Drive / Dropbox link)" type="url" max={500} />
+        <Field name="reference" label="Reference video link" type="url" max={500} />
         <Field name="deadline" label="Preferred deadline" type="date" />
       </Step>
-      <Step n={3} title="Creative assets">
-        <Field name="assets" label="Drive / Dropbox link (logo, photos, videos)" type="url" max={500} />
-        <Field name="reference" label="Reference video link" type="url" max={500} />
-      </Step>
-      <Step n={4} title="Your details">
+      <Step n={3} title="Contact details">
         <Field name="name" label="Full name" required max={100} />
         <Field name="email" label="Email" type="email" required max={254} />
         <Field name="whatsapp" label="WhatsApp" type="tel" />
-        <Field name="country" label="Country" />
+        <Field name="business" label="Business name" required />
       </Step>
+      <details className="mt-8">
+        <summary className="cursor-pointer font-semibold">Additional details (optional)</summary>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <Field name="industry" label="Industry" />
+          <Field name="website" label="Website / Instagram" />
+          <Select name="platform" label="Main platform" options={platformOptions} />
+          <Field name="audience" label="Target audience" />
+          <Field name="style" label="Preferred style" />
+          <Field name="budget" label="Budget" />
+          <Field name="country" label="Country" />
+        </div>
+      </details>
       {/* Honeypot for bots */}
       <input type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <p className="mt-6 text-[13px] text-slate2">We use these details only to handle your request. See our <Link href="/privacy" className="underline">Privacy Policy</Link>.</p>

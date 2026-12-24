@@ -1,23 +1,78 @@
 'use client';
-import React, { useState } from 'react';
-import { Video } from './Video';
+import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { XIcon } from 'lucide-react';
 import { projects, type Category, type Project } from '../data/agency';
 
 const filters: ('All' | Category)[] = ['All', 'Motion', 'Advertising', 'Social Media', 'Branding'];
-function Tile({ p }: { p: Project }) {
+const src = (p: Project, ext: 'mp4' | 'jpg') => `/video/${p.slug}.${ext}`;
+
+/**
+ * Only one preview plays at a time: the hovered one with a mouse,
+ * otherwise the one most visible on screen.
+ */
+function usePreviews(root: React.RefObject<HTMLUListElement | null>, paused: boolean, key: string) {
+  useEffect(() => {
+    const list = root.current;
+    if (!list || paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const videos = Array.from(list.querySelectorAll('video'));
+    const play = (target: HTMLVideoElement | null) =>
+      videos.forEach((v) => (v === target ? void v.play().catch(() => {}) : v.pause()));
+
+    if (window.matchMedia('(hover: hover)').matches) {
+      const enter = (e: Event) => play(e.currentTarget as HTMLVideoElement);
+      const leave = () => play(null);
+      videos.forEach((v) => { v.addEventListener('mouseenter', enter); v.addEventListener('mouseleave', leave); });
+      return () => { play(null); videos.forEach((v) => { v.removeEventListener('mouseenter', enter); v.removeEventListener('mouseleave', leave); }); };
+    }
+
+    const ratios = new Map<HTMLVideoElement, number>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => ratios.set(e.target as HTMLVideoElement, e.intersectionRatio));
+      const best = videos.reduce<HTMLVideoElement | null>((a, v) => ((ratios.get(v) ?? 0) > (a ? ratios.get(a)! : 0.6) ? v : a), null);
+      play(best);
+    }, { threshold: [0, 0.6, 0.8, 1] });
+    videos.forEach((v) => io.observe(v));
+    return () => { io.disconnect(); play(null); };
+  }, [root, paused, key]);
+}
+
+function Preview({ project: p, onClose }: { project: Project; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    dialog.current?.showModal();
+    document.querySelectorAll('video').forEach((v) => { if (!dialog.current?.contains(v)) v.pause(); });
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = ''; };
+  }, []);
+
   return (
-    <li>
-      <Video src={`/video/${p.slug}.mp4`} label={p.title} />
-      <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate2">Concept Project</p>
-      <h3 className="font-semibold">{p.title}</h3>
-      <p className="text-[14px] text-slate2">{p.kind}</p>
-    </li>
+    <dialog ref={dialog} onClose={onClose} onClick={(e) => e.target === e.currentTarget && dialog.current?.close()} aria-label={p.title}
+      className="m-auto w-[min(92vw,420px)] rounded-xl2 bg-paper p-0 text-ink backdrop:bg-ink/80">
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate2">Concept Project</p>
+            <h2 className="font-display text-2xl">{p.title}</h2>
+          </div>
+          <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-mist"><XIcon size={18} /></button>
+        </div>
+        {/* Opened by a click, so it may start with sound; the player gives pause, mute and fullscreen. */}
+        <video src={src(p, 'mp4')} poster={src(p, 'jpg')} controls autoPlay loop playsInline className="mx-auto mt-3 aspect-[9/16] max-h-[60vh] rounded-xl bg-ink" />
+        <p className="mt-3 text-[14px] text-slate2">{p.kind} · {p.categories.join(', ')} · {p.seconds} sec</p>
+        <Link href={`/contact?project=${p.slug}`} className="mt-3 flex min-h-[48px] items-center justify-center rounded-full bg-accent px-6 font-semibold">Create Something Like This ↗</Link>
+      </div>
+    </dialog>
   );
 }
 
 export function WorkGrid({ limit }: { limit?: number }) {
   const [filter, setFilter] = useState<(typeof filters)[number]>('All');
+  const [open, setOpen] = useState<Project | null>(null);
+  const root = useRef<HTMLUListElement>(null);
   const list = projects.filter((p) => filter === 'All' || p.categories.includes(filter)).slice(0, limit);
+  usePreviews(root, !!open, filter);
+
   return (
     <>
       {!limit && (
@@ -28,9 +83,19 @@ export function WorkGrid({ limit }: { limit?: number }) {
           ))}
         </div>
       )}
-      <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {list.map((p) => <Tile key={p.slug} p={p} />)}
+      <ul ref={root} className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {list.map((p) => (
+          <li key={p.slug}>
+            <button type="button" onClick={() => setOpen(p)} aria-label={`Open ${p.title}`} className="block w-full overflow-hidden rounded-xl2 bg-ink">
+              <video src={src(p, 'mp4')} poster={src(p, 'jpg')} muted loop playsInline preload="none" className="aspect-[9/16] w-full object-cover" />
+            </button>
+            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate2">Concept Project</p>
+            <h3 className="font-semibold">{p.title}</h3>
+            <p className="text-[14px] text-slate2">{p.kind}</p>
+          </li>
+        ))}
       </ul>
+      {open && <Preview project={open} onClose={() => setOpen(null)} />}
     </>
   );
 }

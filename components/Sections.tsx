@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { monthlyPackages, priceNote, projectPackages, reasons, services, steps } from '../data/agency';
+import { faqs, monthlyPackages, priceNote, projectPackages, reasons, services, steps } from '../data/agency';
 import { Button, Eyebrow, Heading, h2, wrap } from './Ui';
 
 export function ServiceCards() {
@@ -73,7 +73,7 @@ function Cards({ list, suffix }: { list: typeof projectPackages; suffix?: string
     <div className="mt-8 grid gap-4 md:grid-cols-3">
       {list.map((p) => (
         <div key={p.id} className={`flex flex-col rounded-xl2 border p-7 ${p.best ? 'border-ink bg-accent' : 'border-mist bg-chalk'}`}>
-          <h3 className="font-semibold">{p.name}</h3>
+          <h3 className="flex items-center justify-between font-semibold">{p.name}{p.best && <span className="rounded-full bg-ink px-3 py-1 text-[11px] uppercase tracking-wide text-chalk">Recommended</span>}</h3>
           <p className="mt-3 font-display text-5xl">{p.price}<span className="font-sans text-[14px]">{suffix}</span></p>
           <ul className="my-6 flex-1 space-y-2 text-[14.5px]">{p.features.map((f) => <li key={f}>✓ {f}</li>)}</ul>
           <Button href={`/contact?package=${p.id}`} tone="ink">Start a Project ↗</Button>
@@ -100,5 +100,40 @@ export function CallToAction() {
       <p className="mx-auto max-w-3xl font-display text-[clamp(2rem,5vw,3.6rem)] leading-[1.05]">Your product. Our creativity. Anywhere.</p>
       <div className="mt-8"><Button href="/contact">Start a Project ↗</Button></div>
     </section>
+  );
+}
+
+const trust = ['Clear quotation before production', 'Preview before final delivery', 'Revisions included', 'Direct communication', 'Defined delivery timeline'];
+
+export function TrustPoints() {
+  return (
+    <section className="border-y border-mist bg-chalk">
+      <ul className={`${wrap} flex flex-wrap justify-center gap-x-8 gap-y-3 py-6 text-[14px] font-medium`}>
+        {trust.map((t) => <li key={t} className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-accent ring-1 ring-ink/20" aria-hidden />{t}</li>)}
+      </ul>
+    </section>
+  );
+}
+
+export function PricingPreview() {
+  return (
+    <section className={`${wrap} py-20 sm:py-28`}>
+      <Heading eyebrow="Pricing" title="Videos from €49." />
+      <Cards list={projectPackages} />
+      <div className="mt-8"><Button href="/pricing" tone="line">Monthly packages ↗</Button></div>
+    </section>
+  );
+}
+
+export function FaqList({ limit }: { limit?: number }) {
+  return (
+    <div className="mt-10 max-w-3xl divide-y divide-mist border-y border-mist">
+      {faqs.slice(0, limit).map(([q, a]) => (
+        <details key={q} className="py-5">
+          <summary className="cursor-pointer font-semibold">{q}</summary>
+          <p className="mt-3 leading-relaxed text-slate2">{a}</p>
+        </details>
+      ))}
+    </div>
   );
 }

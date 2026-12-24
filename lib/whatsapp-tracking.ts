@@ -6,7 +6,7 @@ import { useCallback } from 'react';
 import { useConsent } from '../contexts/ConsentContext';
 import { ANALYTICS_ENABLED } from './analytics-gate';
 
-export type WhatsAppCtaLocation = 'footer' | 'contact' | 'request_confirmation';
+export type WhatsAppCtaLocation = 'footer' | 'floating' | 'contact' | 'request_confirmation';
 
 type Gtag = (...args: unknown[]) => void;
 type Fbq = (cmd: string, event: string) => void;

@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Nav } from './Nav';
 import { Footer } from './Footer';
+import { WhatsAppButton } from './WhatsAppButton';
 
 export const wrap = 'mx-auto max-w-[1240px] px-5 sm:px-8';
 export const h2 = 'mt-4 font-display text-[clamp(2.2rem,5vw,3.4rem)] leading-[1.03] tracking-tighter-display';
@@ -12,6 +13,7 @@ export function Page({ children }: { children: React.ReactNode }) {
       <div className="sticky top-0 z-30"><Nav /></div>
       <main id="main-content">{children}</main>
       <Footer />
+      <WhatsAppButton />
     </div>
   );
 }

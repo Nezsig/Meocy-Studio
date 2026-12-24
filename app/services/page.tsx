@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Page, Heading, wrap } from '../../components/Ui';
+import { Page, Button, Heading, wrap } from '../../components/Ui';
 import { CallToAction, Steps } from '../../components/Sections';
 import { services } from '../../data/agency';
 import { pageMetadata } from '../../lib/seo';
@@ -13,11 +13,18 @@ export default function Services() {
         <Heading as="h1" eyebrow="Services" title="One partner for moving brands." />
         <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {services.map((s, i) => (
-            <article key={s.id} id={s.id} className="scroll-mt-28 rounded-xl2 border border-mist bg-chalk p-7">
+            <article key={s.id} id={s.id} className="flex scroll-mt-28 flex-col rounded-xl2 border border-mist bg-chalk p-7">
               <p className="text-[12px] font-semibold text-slate2">0{i + 1}</p>
               <h2 className="mt-6 font-display text-3xl">{s.title}</h2>
-              <p className="mt-1 text-slate2">{s.line}</p>
-              <ul className="mt-5 space-y-2 border-t border-mist pt-5 text-[14.5px]">{s.items.map((x) => <li key={x}>{x}</li>)}</ul>
+              <p className="mt-2 text-slate2">{s.about}</p>
+              <p className="mt-4 text-[13px] leading-relaxed text-slate2">{s.items.join(' · ')}</p>
+              <p className="mt-5 border-t border-mist pt-5 text-[13px] font-semibold uppercase tracking-wide">What you receive</p>
+              <ul className="mt-3 space-y-2 text-[14.5px]">{s.gets.map((x) => <li key={x}>✓ {x}</li>)}</ul>
+              <p className="mt-5 font-semibold">{s.id === 'branding' || s.id === 'editing' ? 'Custom quote' : s.id === 'monthly' ? 'From €249 / month' : 'From €49'}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button href={`/contact?service=${encodeURIComponent(s.option)}`}>Request a Quote ↗</Button>
+                <Button href={s.examples} tone="line">{s.id === 'monthly' ? 'View Packages' : 'View Examples'}</Button>
+              </div>
             </article>
           ))}
         </div>
