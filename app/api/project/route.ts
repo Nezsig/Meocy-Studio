@@ -58,6 +58,12 @@ export async function POST(req: Request) {
     ];
     const table = rows.map(([k, val]) => `<tr><td style="padding:4px 12px 4px 0;vertical-align:top"><b>${k}</b></td><td style="white-space:pre-wrap">${escapeHtml(val)}</td></tr>`).join('');
 
+    // Preview deployments never send real email, whatever keys they have.
+    if (process.env.VERCEL_ENV === 'preview') {
+      console.log('preview: email not sent', ref);
+      return NextResponse.json({ ok: true, ref, preview: true });
+    }
+
     const resend = new Resend(process.env.RESEND_API_KEY);
     const sent = await resend.emails.send({
       from: 'MEOCY <hello@meocy.com>',

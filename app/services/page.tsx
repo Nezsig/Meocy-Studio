@@ -20,7 +20,7 @@ export default function Services() {
               <p className="mt-4 text-[13px] leading-relaxed text-slate2">{s.items.join(' · ')}</p>
               <p className="mt-5 border-t border-mist pt-5 text-[13px] font-semibold uppercase tracking-wide">What you receive</p>
               <ul className="mt-3 space-y-2 text-[14.5px]">{s.gets.map((x) => <li key={x}>✓ {x}</li>)}</ul>
-              <p className="mt-5 font-semibold">{s.id === 'branding' || s.id === 'editing' ? 'Custom quote' : s.id === 'monthly' ? 'From €249 / month' : 'From €49'}</p>
+              <p className="mt-5 font-semibold">{s.id === 'branding' || s.id === 'editing' ? 'Custom quote' : s.id === 'monthly' ? 'From €249 / month' : s.id === 'social' ? 'From €49 for one basic reel' : 'From €49'}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button href={`/contact?service=${encodeURIComponent(s.option)}`}>Request a Quote ↗</Button>
                 <Button href={s.examples} tone="line">{s.id === 'monthly' ? 'View Packages' : s.id === 'editing' ? 'View All Work' : 'View Examples'}</Button>

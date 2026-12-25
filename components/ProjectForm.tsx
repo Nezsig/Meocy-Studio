@@ -50,6 +50,7 @@ export function ProjectForm() {
   const [pack, setPack] = useState(packagesFor(serviceOptions[0])[0]);
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
   const [ref, setRef] = useState('');
+  const [preview, setPreview] = useState(false);
   const [sample, setSample] = useState('');
   const [today, setToday] = useState('');
   const sending = useRef(false);
@@ -93,7 +94,9 @@ export function ProjectForm() {
     try {
       const res = await fetch('/api/project', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout?.(30000), body: JSON.stringify({ ...data, requestId: requestId.current, attribution: getSubmissionAttribution(preferences) }) });
       if (!res.ok) throw new Error();
-      setRef((await res.json()).ref ?? '');
+      const reply = await res.json();
+      setRef(reply.ref ?? '');
+      setPreview(!!reply.preview);
       setState('done');
       if (ANALYTICS_ENABLED) {
         if (preferences?.analytics) (window as any).gtag?.('event', 'generate_lead');
@@ -110,7 +113,7 @@ export function ProjectForm() {
     return (
       <div role="status" className="mt-10 max-w-xl rounded-xl2 bg-accent p-8">
         <h2 className="font-display text-4xl">Request received.</h2>
-        <p className="mt-3">We will review it and reply with a quotation.</p>
+        <p className="mt-3">{preview ? 'Preview test: no email was sent.' : 'We will review it and reply with a quotation.'}</p>
         {ref && <p className="mt-3 font-semibold">Reference: {ref}</p>}
         <a className="mt-5 inline-block font-semibold underline" href={contact.whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => track('request_confirmation')}>Message us on WhatsApp</a>
       </div>

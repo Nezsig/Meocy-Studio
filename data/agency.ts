@@ -28,9 +28,9 @@ export const services = [
 ];
 
 export const projectPackages = [
-  { id: 'starter', name: 'Starter', price: '€49', best: false, features: ['10 second video', 'Full HD', 'Basic motion graphics', 'Basic custom concept', '1 revision', '1 aspect ratio: 9:16, 1:1 or 16:9', 'Delivery in 4 days'] },
-  { id: 'professional', name: 'Professional', price: '€99', best: true, features: ['20 second video', 'Full HD', 'Standard product animation', 'Custom concept', '2 revisions', '2 aspect ratios: 9:16, 1:1 or 16:9', 'Delivery in 6 days'] },
-  { id: 'premium', name: 'Premium', price: '€199', best: false, features: ['30 second video', '4K available*, confirmed in your quotation', 'Advanced product animation', 'Custom concept', '3 revisions', '3 aspect ratios: 9:16, 1:1 and 16:9', 'Delivery in 10 days'] },
+  { id: 'starter', name: 'Starter', price: '€49', best: false, features: ['One 10-second reel', 'Full HD', 'Up to 3 product images you provide', 'Basic product movement', 'Basic text animation and transitions', 'Logo integration', '1 revision', '1 aspect ratio: 9:16, 1:1 or 16:9', 'First preview in 4 working days'] },
+  { id: 'professional', name: 'Professional', price: '€99', best: true, features: ['20 second video', 'Full HD', 'Standard product animation', 'Custom concept', '2 revisions', '2 aspect ratios: 9:16, 1:1 or 16:9', 'First preview in 6 working days'] },
+  { id: 'premium', name: 'Premium', price: '€199', best: false, features: ['30 second video', '4K available*, confirmed in your quotation', 'Advanced product animation', 'Custom concept', '3 revisions', '3 aspect ratios: 9:16, 1:1 and 16:9', 'First preview in 10 working days'] },
 ];
 
 export const monthlyPackages = [
@@ -48,6 +48,11 @@ export const projectTerms = [
   'Editable source files are not part of standard packages. Where available, they are quoted separately.',
   'Commercial usage depends on the agreed scope and the licences of the assets used.',
 ];
+
+export const starterExcludes = 'Starter does not include advanced 3D, complex VFX or high-end cinematic production.';
+export const deliveryRule = 'Production starts after your written approval, receipt of all required files, confirmation of the creative brief and any agreed initial payment. Delivery times are counted in working days to the first preview; time spent waiting for your feedback is not counted. Final delivery and revision timelines are confirmed in your quotation.';
+export const revisionRule = 'One revision is one round of feedback, sent together. It covers minor changes to text, colour, timing, layout and logo. New concepts, new products, major animation changes, extra length and extra formats are quoted separately.';
+export const monthlyRule = 'Monthly services are paid in advance, with no long-term commitment and no automatic renewal at first: you confirm before each new month. Unused items do not roll over automatically. Cancellation and refund terms are confirmed in your quotation, subject to applicable law.';
 
 export const priceNote = 'Prices apply to straightforward productions made with assets you provide. Complex commercials and brand identity projects are quoted separately.';
 
@@ -92,8 +97,9 @@ export const faqs = [
   ['Can you work with businesses outside Italy?', 'Yes. Everything runs online: you send your brief and assets, we send previews and final files.'],
   ['What do I need to send?', 'Your logo, product photos or footage, brand guidelines if you have them, and any reference videos you like. A Drive or Dropbox link is ideal.'],
   ['How much does a project cost?', 'Project videos start at €49 and monthly content at €249. You receive a quotation to approve before production starts.'],
-  ['How long does delivery take?', 'Starter takes 4 days, Professional 6 days and Premium 10 days. Larger projects get a timeline in the quotation.'],
-  ['How many revisions are included?', 'Projects: one for Starter, two for Professional, three for Premium. Monthly: one per item for Essential and Growth, two for Business.'],
+  ['How long does delivery take?', `Starter takes 4 working days, Professional 6 and Premium 10, to the first preview. ${deliveryRule}`],
+  ['How many revisions are included?', `Projects: one for Starter, two for Professional, three for Premium. Monthly: one per item for Essential and Growth, two for Business. ${revisionRule}`],
+  ['How does monthly billing work?', monthlyRule],
   ['Do I pay when I submit a request?', 'No. Submitting a request costs nothing. Payment terms are set out in your quotation.'],
   ['Can I use the video for paid advertising?', 'Tell us you plan to run it as an ad. Commercial usage depends on the agreed scope and the licences of any assets used, and is confirmed in your quotation.'],
   ['Is music included?', 'Music is available upon request. Additional licensing costs may apply. Client-provided music with appropriate usage rights is accepted.'],

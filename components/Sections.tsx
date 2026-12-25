@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { beforeAfter, faqs, monthlyExcluded, monthlyIncluded, monthlyPackages, priceNote, projectTerms, projectPackages, reasons, services, steps } from '../data/agency';
+import { beforeAfter, faqs, monthlyExcluded, monthlyIncluded, monthlyPackages, deliveryRule, monthlyRule, priceNote, revisionRule, starterExcludes, projectTerms, projectPackages, reasons, services, steps } from '../data/agency';
 import { Button, Eyebrow, Heading, h2, wrap } from './Ui';
 
 export function ServiceCards() {
@@ -88,7 +88,7 @@ export function Pricing({ as = 'h2' }: { as?: 'h1' | 'h2' }) {
     <section className={`${wrap} py-20 sm:py-28`}>
       <Heading as={as} eyebrow="Pricing" title="Know the cost before we start." />
       <div className="mt-10"><h2 className="sr-only">Project packages</h2><Eyebrow>Per project</Eyebrow><Cards list={projectPackages} />
-        <ul className="mt-6 max-w-2xl space-y-1 text-[14px] text-slate2">{projectTerms.map((t) => <li key={t}>{t}</li>)}</ul>
+        <ul className="mt-6 max-w-2xl space-y-1 text-[14px] text-slate2">{[starterExcludes, deliveryRule, revisionRule, ...projectTerms].map((t) => <li key={t}>{t}</li>)}</ul>
       </div>
       <div className="mt-14"><Eyebrow>Monthly content</Eyebrow><Cards list={monthlyPackages} suffix=" / month" />
         <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -100,7 +100,8 @@ export function Pricing({ as = 'h2' }: { as?: 'h1' | 'h2' }) {
           ))}
         </div>
       </div>
-      <p className="mt-6 max-w-2xl text-[14px] text-slate2">{priceNote}</p>
+      <p className="mt-6 max-w-2xl text-[14px] text-slate2">{monthlyRule}</p>
+      <p className="mt-3 max-w-2xl text-[14px] text-slate2">{priceNote}</p>
     </section>
   );
 }
