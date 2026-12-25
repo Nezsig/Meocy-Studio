@@ -66,7 +66,16 @@ export function ProjectForm() {
   const started = useRef(false);
   const [review, setReview] = useState<[string, string][] | null>(null);
   const reviewRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (review) reviewRef.current?.focus(); }, [review]);
+  const formRef = useRef<HTMLFormElement>(null);
+  const reviewed = useRef(false);
+  // Keep the visitor at the top of what just appeared: the summary, or the form again after "Edit details".
+  useEffect(() => {
+    const target = review ? reviewRef.current : reviewed.current ? formRef.current?.querySelector<HTMLElement>('select[name=service]') : null;
+    reviewed.current = !!review;
+    if (!target) return;
+    (review ? target : formRef.current!).scrollIntoView({ block: 'start', behavior: 'auto' });
+    target.focus({ preventScroll: true });
+  }, [review]);
 
   useEffect(() => {
     const d = new Date();
@@ -140,7 +149,7 @@ export function ProjectForm() {
   }
 
   return (
-    <form onSubmit={submit} onInput={start} className="max-w-3xl">
+    <form ref={formRef} onSubmit={submit} onInput={start} className="max-w-3xl scroll-mt-24">
       <div className={review ? 'hidden' : undefined}>
       <Step n={1} title="Your project">
         <Select name="service" label="Service" options={serviceOptions} value={service} onChange={chooseService} />

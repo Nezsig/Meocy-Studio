@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { Page, Button, Heading, wrap } from '../../components/Ui';
 import { CallToAction, Steps } from '../../components/Sections';
-import { services } from '../../data/agency';
+import Link from 'next/link';
+import { servicePages, services } from '../../data/agency';
 import { pageMetadata } from '../../lib/seo';
 
 export const metadata: Metadata = pageMetadata({ path: '/services', title: 'Services — MEOCY Digital Agency', description: 'Social media content, motion graphics, product advertising, video editing, brand identity and monthly content.' });
@@ -25,6 +26,7 @@ export default function Services() {
                 <Button href={`/contact?service=${encodeURIComponent(s.option)}`}>Request a Quote ↗</Button>
                 <Button href={s.examples} tone="line">{s.id === 'monthly' ? 'View Packages' : s.id === 'editing' ? 'View All Work' : 'View Examples'}</Button>
               </div>
+              {process.env.NEXT_PUBLIC_PROTOTYPES === 'true' && servicePages.filter((p) => p.serviceId === s.id).map((p) => <Link key={p.slug} href={`/services/${p.slug}`} className="mt-2 inline-flex min-h-[44px] items-center text-[14px] font-medium underline">Read more about {s.title}</Link>)}
             </article>
           ))}
         </div>

@@ -86,3 +86,7 @@ input[type='range']:focus-visible::-webkit-slider-thumb {
   }
 }
 
+
+/* The floating WhatsApp button never sits over a popup or a field being typed in. */
+body:has(dialog[open]) .wa-float,
+body:has(:is(input, textarea, select):focus) .wa-float { display: none; }

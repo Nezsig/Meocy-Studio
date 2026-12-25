@@ -38,7 +38,7 @@ export default function Home() {
       <section className={`${wrap} py-20 sm:py-28`}>
         <Heading eyebrow="Selected work" title="Concepts in motion." />
         <WorkGrid limit={8} />
-        <div className="mt-10"><Button href="/work" tone="line">See all work ↗</Button></div>
+        <div className={`mt-10 ${process.env.NEXT_PUBLIC_PROTOTYPES === 'true' ? 'max-sm:hidden' : ''}`}><Button href="/work" tone="line">See all work ↗</Button></div>
       </section>
       <ServiceCards />
       <Slogans />

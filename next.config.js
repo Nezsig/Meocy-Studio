@@ -5,6 +5,8 @@ const nextConfig = {
   // Analytics only in the Vercel production build; Preview, development and unset environments fail closed.
   env: {
     NEXT_PUBLIC_ANALYTICS_ENABLED: process.env.VERCEL_ENV === 'production' ? 'true' : 'false',
+    // Pages and layouts still awaiting owner review. Off in the Vercel production build.
+    NEXT_PUBLIC_PROTOTYPES: process.env.VERCEL_ENV === 'production' ? 'false' : 'true',
   },
   // Low-risk hardening headers. No Content-Security-Policy yet (needs a separately tested rollout).
   async headers() {
@@ -20,16 +22,10 @@ const nextConfig = {
       },
     ];
   },
-  // Permanent redirects for old Google-indexed URLs
-  // Old photography URLs (indexed by Google and used in ads) go to their nearest new page.
+  // Old photography URLs with a relevant new page. Old URLs with no replacement answer 410 (lib/gone.ts).
   async redirects() {
     return [
       { source: '/index.html', destination: '/', permanent: true },
-      { source: '/booking', destination: '/', permanent: true },
-      { source: '/milan-photoshoot', destination: '/', permanent: true },
-      { source: '/paris-photoshoot', destination: '/', permanent: true },
-      { source: '/collaborate', destination: '/', permanent: true },
-      { source: '/work-with-meocy', destination: '/', permanent: true },
       { source: '/booking-policy', destination: '/terms', permanent: true },
       { source: '/packages', destination: '/pricing', permanent: true },
     ];

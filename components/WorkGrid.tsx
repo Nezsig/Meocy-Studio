@@ -2,12 +2,13 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { XIcon } from 'lucide-react';
-import { beforeAfter, categories, projectPackages, projects, type Category, type Project } from '../data/agency';
+import { beforeAfter, categories, featuredSlugs, projectPackages, projectPages, projects, type Category, type Project } from '../data/agency';
 
 const used = categories.filter((c) => projects.some((p) => p.categories.includes(c.key)));
 const filters: ('All' | Category)[] = ['All', ...used.map((c) => c.key)];
 const labelOf = (f: string) => categories.find((c) => c.key === f)?.label ?? f;
 const slugOf = (f: string) => categories.find((c) => c.key === f)?.slug ?? 'all';
+const PROTOTYPES = process.env.NEXT_PUBLIC_PROTOTYPES === 'true';
 const src = (p: Project, ext: 'mp4' | 'webp') => `/video/${p.slug}.${ext}`;
 
 /**
@@ -52,7 +53,8 @@ function Preview({ project: p, onClose }: { project: Project; onClose: () => voi
   }, []);
 
   const pack = projectPackages.find((x) => x.id === p.packageId);
-  const details = ([['Industry', p.industry], ['Deliverables', p.deliverables], ['Technique', p.technique], ['Relevant package', pack && `${pack.name} (${pack.price})`]] as const).filter(([, v]) => v);
+  const details = ([['Industry', p.industry], ['Creative technique', p.technique], ['Duration', `${p.seconds} sec`], ['Aspect ratio', '9:16'], ['Deliverables', p.deliverables], ['Relevant package', pack && `${pack.name} (${pack.price})`]] as const).filter(([, v]) => v);
+  const page = PROTOTYPES ? projectPages.find((x) => x.video === p.slug) : undefined;
 
   return (
     <dialog ref={dialog} onClose={onClose} onClick={(e) => e.target === e.currentTarget && dialog.current?.close()} aria-label={p.title}
@@ -66,9 +68,9 @@ function Preview({ project: p, onClose }: { project: Project; onClose: () => voi
           <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-mist"><XIcon size={18} /></button>
         </div>
         {/* Opened by a click, so it may start with sound; the player gives pause, mute and fullscreen. */}
-        <video src={src(p, 'mp4')} poster={src(p, 'webp')} controls autoPlay loop playsInline className="mx-auto mt-3 aspect-[9/16] max-h-[60vh] rounded-xl bg-ink" />
-        <p className="mt-3 text-[14px] text-slate2">{p.kind} · {p.categories.map(labelOf).join(', ')} · {p.seconds} sec</p>
-        {details.length > 0 && <dl className="mt-2 space-y-1 text-[14px]">{details.map(([k, v]) => <div key={k}><dt className="inline font-semibold">{k}: </dt><dd className="inline text-slate2">{v}</dd></div>)}</dl>}
+        <video src={src(p, 'mp4')} poster={src(p, 'webp')} controls autoPlay loop playsInline className="mx-auto mt-3 aspect-[9/16] max-h-[52vh] rounded-xl bg-ink" />
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[14px]">{details.map(([k, v]) => <React.Fragment key={k}><dt className="font-semibold">{k}</dt><dd className="text-slate2">{v}</dd></React.Fragment>)}</dl>
+        {page && <Link href={`/work/${page.slug}`} className="mt-1 inline-flex min-h-[44px] items-center text-[14px] font-medium underline">View project page</Link>}
         <Link href={`/contact?project=${p.slug}${pack ? `&package=${pack.id}` : ''}`} className="mt-3 flex min-h-[48px] items-center justify-center rounded-full bg-accent px-6 font-semibold">Create Something Like This ↗</Link>
       </div>
     </dialog>
@@ -108,6 +110,9 @@ export function WorkGrid({ limit }: { limit?: number }) {
   }
 
   const list = projects.filter((p) => filter === 'All' || p.categories.includes(filter)).slice(0, limit);
+  // Mobile home variation under review: four selected projects. /?home=all shows the current layout.
+  const [few, setFew] = useState(PROTOTYPES && !!limit);
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('home') === 'all') setFew(false); }, []);
   usePreviews(root, !!open || paused, filter);
 
   return (
@@ -128,7 +133,7 @@ export function WorkGrid({ limit }: { limit?: number }) {
       )}
       <ul ref={root} className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {list.map((p, i) => (
-          <li key={p.slug}>
+          <li key={p.slug} className={few && !featuredSlugs.includes(p.slug) ? 'max-sm:hidden' : undefined}>
             <button type="button" onClick={() => setOpen(p)} aria-label={`Open ${p.title}`} className="relative block w-full overflow-hidden rounded-xl2">
               <img src={src(p, 'webp')} alt="" width={540} height={960} loading={i < 2 && !limit ? 'eager' : 'lazy'} fetchPriority={i < 2 && !limit ? 'high' : 'auto'} className="absolute inset-0 h-full w-full object-cover" />
               <video src={`/video/preview/${p.slug}.mp4`} muted loop playsInline preload="none" className="relative aspect-[9/16] w-full object-cover" />
@@ -139,6 +144,7 @@ export function WorkGrid({ limit }: { limit?: number }) {
           </li>
         ))}
       </ul>
+      {few && <Link href="/work" className="mt-8 flex min-h-[48px] items-center justify-center rounded-full border border-mist bg-chalk px-6 font-semibold sm:hidden">View All Projects ↗</Link>}
       {open && <Preview project={open} onClose={() => setOpen(null)} />}
     </>
   );

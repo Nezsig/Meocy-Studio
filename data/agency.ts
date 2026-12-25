@@ -158,3 +158,52 @@ export const beforeAfter: { title: string; before: string; after: string }[] = [
 
 /** Case studies stay hidden while this list is empty. Real briefs, assets and outputs only. */
 export const caseStudies: { title: string; brief: string; assets: string[]; process: string[]; video: string }[] = [];
+
+/** Mobile home page variation (preview only): these four, then "View All Projects". */
+export const featuredSlugs = ['serum', 'photo-in-motion', 'brand-in-25', 'forma'];
+
+/**
+ * Dedicated project pages (preview prototype). Descriptions state only what can be seen in the video;
+ * industry and production approach stay empty until the owner confirms them.
+ * uploadDate is the day the video was first added to the website.
+ */
+export const projectPages: { slug: string; video: string; heading: string; description: string; approach?: string; uploadDate: string }[] = [
+  {
+    slug: 'b12-b5-serum', video: 'serum', uploadDate: '2026-12-24',
+    heading: 'B12 + B5 Serum: skincare concept commercial',
+    description: 'A vertical concept commercial for a serum: close-up views of the glass bottle, dropper and liquid texture, ending on the MEOCY wordmark. It is a MEOCY sample, not a client commission.',
+  },
+  {
+    slug: 'lime-drink', video: 'photo-in-motion', uploadDate: '2026-12-24',
+    heading: 'Lime Drink: product commercial concept',
+    description: 'A vertical concept commercial for a lime drink: product photos become brand images and an animated ad, with the can, water splashes and short headlines. It is a MEOCY sample, not a client commission.',
+  },
+];
+
+/** Dedicated service pages (preview only until the owner has read them). Add a service only with its own content. */
+export const servicePages: { slug: string; serviceId: string; category: Category; title: string; intro: string; goodFor: string[]; youSend: string[]; questions: [string, string][] }[] = [
+  {
+    slug: 'product-advertising', serviceId: 'advertising', category: 'Advertising',
+    title: 'Product video ads from the photos you already have',
+    intro: 'You do not need to organise a shoot to start. Send your product photos and logo, tell us where the ad will run, and we build a short vertical, square or wide commercial around them. Original filming is not part of this service.',
+    goodFor: ['A product launch on Instagram or Facebook', 'Showing a product on your website or shop', 'A seasonal offer or campaign', 'Testing a video ad before spending on a larger production'],
+    youSend: ['Product images, as sharp and large as you have them', 'Your logo', 'The message or offer, in a sentence or two', 'Where the video will be used'],
+    questions: [
+      ['Can you make a video from product photos?', 'Yes. Basic product movement, text animation and your logo are part of the Starter package. Standard and advanced product animation come with Professional and Premium.'],
+      ['What is not included in Starter?', 'Advanced 3D, complex VFX and high-end cinematic production.'],
+      ['Can I use it for paid ads?', 'Tell us the intended use in your request. Commercial usage depends on the agreed scope and the licences of the assets used. Running the ads is not part of the service.'],
+    ],
+  },
+  {
+    slug: 'motion-graphics', serviceId: 'motion', category: 'Motion',
+    title: 'Motion graphics that explain, announce and get noticed',
+    intro: 'When a still design is not enough, animation gives your message an order: what to read first, what to notice next and what to do at the end. We animate type, logos, posters and simple explainers in your brand colours.',
+    goodFor: ['Announcing an opening, event or new service', 'Turning a poster into a moving post', 'A logo animation for the start or end of your videos', 'Explaining how something works in a short video'],
+    youSend: ['Your logo and brand colours or fonts, if you have them', 'The text that must appear', 'Any existing poster, artwork or reference video', 'The platform and aspect ratio you need'],
+    questions: [
+      ['Do I need a brand guide?', 'No. A logo is enough to start. If you have colours and fonts, send them so the animation matches.'],
+      ['Is 3D included?', 'Advanced 3D animation is quoted separately.'],
+      ['How many changes can I ask for?', 'It depends on the package. One revision is one round of feedback, sent together.'],
+    ],
+  },
+];

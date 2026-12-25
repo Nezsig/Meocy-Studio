@@ -1,7 +1,7 @@
 'use client';
 import { useConsent } from '../contexts/ConsentContext';
 import { cookieCopy } from '../data/cookies';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { XIcon } from 'lucide-react';
 
 type Props = {
@@ -14,6 +14,23 @@ export function CookieSettings({ onClose }: Props) {
   const [marketing, setMarketing] = useState(preferences?.marketing ?? false);
 
   const settings = cookieCopy.settings;
+  const panel = useRef<HTMLDivElement>(null);
+  // Keyboard users: focus moves into the panel, Tab stays inside, Escape closes, focus goes back.
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    panel.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return onClose();
+      if (e.key !== 'Tab') return;
+      const items = Array.from(panel.current?.querySelectorAll<HTMLElement>('button, input:not(:disabled), a[href]') ?? []);
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) { e.preventDefault(); last?.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); before?.focus(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSave = () => {
     updateConsent({ analytics, marketing });
@@ -22,7 +39,7 @@ export function CookieSettings({ onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30">
-      <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+      <div ref={panel} role="dialog" aria-modal="true" aria-label={settings.title} tabIndex={-1} className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b border-mist p-5 sm:p-6 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-ink">{settings.title}</h2>
           <button
