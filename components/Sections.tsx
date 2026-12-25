@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { beforeAfter, faqs, monthlyExcluded, monthlyIncluded, monthlyPackages, deliveryRule, monthlyRule, priceNote, revisionRule, starterExcludes, projectTerms, projectPackages, reasons, services, steps } from '../data/agency';
+import { beforeAfter, caseStudies, faqs, monthlyExcluded, monthlyIncluded, monthlyPackages, deliveryRule, monthlyRule, priceNote, revisionRule, starterExcludes, projectTerms, projectPackages, reasons, services, steps } from '../data/agency';
 import { Button, Eyebrow, Heading, h2, wrap } from './Ui';
 
 export function ServiceCards() {
@@ -77,6 +77,7 @@ function Cards({ list, suffix }: { list: typeof projectPackages; suffix?: string
           <p className="mt-3 font-display text-5xl">{p.price}<span className="font-sans text-[14px]">{suffix}</span></p>
           <ul className="my-6 flex-1 space-y-2 text-[14.5px]">{p.features.map((f) => <li key={f}>✓ {f}</li>)}</ul>
           <Button href={`/contact?package=${p.id}`} tone="ink">Start a Project ↗</Button>
+          {p.example && <Link href={`/work?sample=${p.example}`} className="mt-2 min-h-[44px] content-center text-center text-[14px] font-medium underline">View Example</Link>}
         </div>
       ))}
     </div>
@@ -90,7 +91,7 @@ export function Pricing({ as = 'h2' }: { as?: 'h1' | 'h2' }) {
       <div className="mt-10"><h2 className="sr-only">Project packages</h2><Eyebrow>Per project</Eyebrow><Cards list={projectPackages} />
         <ul className="mt-6 max-w-2xl space-y-1 text-[14px] text-slate2">{[starterExcludes, deliveryRule, revisionRule, ...projectTerms].map((t) => <li key={t}>{t}</li>)}</ul>
       </div>
-      <div className="mt-14"><Eyebrow>Monthly content</Eyebrow><Cards list={monthlyPackages} suffix=" / month" />
+      <div id="monthly" className="mt-14 scroll-mt-24"><h2 className="sr-only">Monthly packages</h2><Eyebrow>Monthly content</Eyebrow><Cards list={monthlyPackages} suffix=" / month" />
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {[['Monthly production includes', monthlyIncluded], ['Quoted separately', monthlyExcluded]].map(([title, list]) => (
             <div key={title as string} className="rounded-xl2 border border-mist bg-chalk p-6">
@@ -133,7 +134,7 @@ export function PricingPreview() {
       <Heading eyebrow="Pricing" title="Videos from €49." />
       <Cards list={projectPackages} />
       <p className="mt-6 text-[14px] text-slate2">{projectTerms[1]}</p>
-      <div className="mt-8"><Button href="/pricing" tone="line">Monthly packages ↗</Button></div>
+      <div className="mt-8"><Button href="/pricing#monthly" tone="line">Monthly packages ↗</Button></div>
     </section>
   );
 }
@@ -154,7 +155,7 @@ export function FaqList({ limit }: { limit?: number }) {
 export function BeforeAfter() {
   if (beforeAfter.length === 0) return null;
   return (
-    <section className={`${wrap} py-20 sm:py-28`}>
+    <section id="before-after" className={`${wrap} scroll-mt-24 py-20 sm:py-28`}>
       <Heading eyebrow="Before & after" title="One photo. A complete commercial." />
       <ul className="mt-10 grid gap-8 lg:grid-cols-2">
         {beforeAfter.map((x) => (
@@ -174,6 +175,26 @@ export function BeforeAfter() {
         ))}
       </ul>
       <div className="mt-8"><Button href="/contact?service=Product%20Advertisement">Turn My Photo Into an Ad ↗</Button></div>
+    </section>
+  );
+}
+
+export function CaseStudies() {
+  if (caseStudies.length === 0) return null;
+  return (
+    <section className={`${wrap} py-20 sm:py-28`}>
+      <Heading eyebrow="Case studies" title="From brief to final video." />
+      {caseStudies.map((c) => (
+        <article key={c.title} className="mt-10 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+          <div className="space-y-5">
+            <h3 className="font-display text-3xl">{c.title}</h3>
+            <div><h4 className="font-semibold">The brief</h4><p className="mt-1 text-slate2">{c.brief}</p></div>
+            <div><h4 className="font-semibold">Supplied to us</h4><ul className="mt-1 text-slate2">{c.assets.map((x) => <li key={x}>{x}</li>)}</ul></div>
+            <div><h4 className="font-semibold">Process</h4><ol className="mt-1 list-decimal pl-5 text-slate2">{c.process.map((x) => <li key={x}>{x}</li>)}</ol></div>
+          </div>
+          <video src={c.video} controls playsInline preload="metadata" aria-label={`${c.title}: final video`} className="aspect-[9/16] w-full max-w-[360px] rounded-xl2 bg-ink" />
+        </article>
+      ))}
     </section>
   );
 }

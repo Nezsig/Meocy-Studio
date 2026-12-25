@@ -2,10 +2,12 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { XIcon } from 'lucide-react';
-import { projects, type Category, type Project } from '../data/agency';
+import { beforeAfter, categories, projectPackages, projects, type Category, type Project } from '../data/agency';
 
-const filters: ('All' | Category)[] = ['All', 'Motion', 'Advertising', 'Social Media', 'Branding'];
-const toSlug = (f: string) => f.toLowerCase().replace(/ /g, '-');
+const used = categories.filter((c) => projects.some((p) => p.categories.includes(c.key)));
+const filters: ('All' | Category)[] = ['All', ...used.map((c) => c.key)];
+const labelOf = (f: string) => categories.find((c) => c.key === f)?.label ?? f;
+const slugOf = (f: string) => categories.find((c) => c.key === f)?.slug ?? 'all';
 const src = (p: Project, ext: 'mp4' | 'webp') => `/video/${p.slug}.${ext}`;
 
 /**
@@ -49,6 +51,9 @@ function Preview({ project: p, onClose }: { project: Project; onClose: () => voi
     return () => { document.body.style.overflow = ''; };
   }, []);
 
+  const pack = projectPackages.find((x) => x.id === p.packageId);
+  const details = ([['Industry', p.industry], ['Deliverables', p.deliverables], ['Technique', p.technique], ['Relevant package', pack && `${pack.name} (${pack.price})`]] as const).filter(([, v]) => v);
+
   return (
     <dialog ref={dialog} onClose={onClose} onClick={(e) => e.target === e.currentTarget && dialog.current?.close()} aria-label={p.title}
       className="m-auto w-[min(92vw,420px)] rounded-xl2 bg-paper p-0 text-ink backdrop:bg-ink/80">
@@ -62,8 +67,9 @@ function Preview({ project: p, onClose }: { project: Project; onClose: () => voi
         </div>
         {/* Opened by a click, so it may start with sound; the player gives pause, mute and fullscreen. */}
         <video src={src(p, 'mp4')} poster={src(p, 'webp')} controls autoPlay loop playsInline className="mx-auto mt-3 aspect-[9/16] max-h-[60vh] rounded-xl bg-ink" />
-        <p className="mt-3 text-[14px] text-slate2">{p.kind} · {p.categories.join(', ')} · {p.seconds} sec</p>
-        <Link href={`/contact?project=${p.slug}`} className="mt-3 flex min-h-[48px] items-center justify-center rounded-full bg-accent px-6 font-semibold">Create Something Like This ↗</Link>
+        <p className="mt-3 text-[14px] text-slate2">{p.kind} · {p.categories.map(labelOf).join(', ')} · {p.seconds} sec</p>
+        {details.length > 0 && <dl className="mt-2 space-y-1 text-[14px]">{details.map(([k, v]) => <div key={k}><dt className="inline font-semibold">{k}: </dt><dd className="inline text-slate2">{v}</dd></div>)}</dl>}
+        <Link href={`/contact?project=${p.slug}${pack ? `&package=${pack.id}` : ''}`} className="mt-3 flex min-h-[48px] items-center justify-center rounded-full bg-accent px-6 font-semibold">Create Something Like This ↗</Link>
       </div>
     </dialog>
   );
@@ -86,8 +92,10 @@ export function WorkGrid({ limit }: { limit?: number }) {
     if (limit) return;
     const read = () => {
       const wanted = new URLSearchParams(window.location.search).get('category');
-      setFilter(filters.find((f) => toSlug(f) === wanted) ?? 'All');
+      setFilter(filters.find((f) => slugOf(f) === wanted) ?? 'All');
     };
+    const sample = projects.find((p) => p.slug === new URLSearchParams(window.location.search).get('sample'));
+    if (sample) setOpen(sample);
     read();
     window.addEventListener('popstate', read);
     return () => window.removeEventListener('popstate', read);
@@ -96,7 +104,7 @@ export function WorkGrid({ limit }: { limit?: number }) {
   function choose(f: (typeof filters)[number]) {
     if (f === filter) return;
     setFilter(f);
-    window.history.pushState(null, '', f === 'All' ? '/work' : `/work?category=${toSlug(f)}`);
+    window.history.pushState(null, '', f === 'All' ? '/work' : `/work?category=${slugOf(f)}`);
   }
 
   const list = projects.filter((p) => filter === 'All' || p.categories.includes(filter)).slice(0, limit);
@@ -108,8 +116,9 @@ export function WorkGrid({ limit }: { limit?: number }) {
         <div className="mt-8 flex flex-wrap gap-2">
           {filters.map((f) => (
             <button key={f} type="button" aria-pressed={f === filter} onClick={() => choose(f)}
-              className={`min-h-[44px] rounded-full border px-5 text-[14px] font-medium ${f === filter ? 'border-ink bg-ink text-chalk' : 'border-mist bg-chalk'}`}>{f}</button>
+              className={`min-h-[44px] rounded-full border px-5 text-[14px] font-medium ${f === filter ? 'border-ink bg-ink text-chalk' : 'border-mist bg-chalk'}`}>{labelOf(f)}</button>
           ))}
+          {beforeAfter.length > 0 && <a href="#before-after" className="inline-flex min-h-[44px] items-center rounded-full border border-mist bg-chalk px-5 text-[14px] font-medium">Before &amp; After</a>}
         </div>
       )}
       {autoplay && (

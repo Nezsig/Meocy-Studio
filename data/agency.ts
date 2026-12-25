@@ -24,16 +24,17 @@ export const services = [
   { id: 'advertising', title: 'Product Advertising', line: 'Product ads and launch videos', about: 'Turn your existing product photos into engaging commercials for social media, websites and campaigns.', gets: ['Custom creative concept', 'Product animation', 'Branded typography', 'Colour grading', 'Platform-ready export'], option: 'Product Advertisement', examples: '/work?category=advertising', items: ['Product Commercials', 'Food Advertisements', 'Fashion Campaigns', 'Luxury Product Videos', 'Product Launch Videos'] },
   { id: 'editing', title: 'Video Editing', line: 'Your footage, finished', about: 'Send us your raw footage and get a finished, ready-to-publish video.', gets: ['Editing and pacing', 'Colour grading', 'Platform-ready export'], option: 'Video Editing', examples: '/work', items: ['Short-form Video Editing', 'Corporate Videos', 'Colour Grading', 'Promotional Videos', 'YouTube Editing'] },
   { id: 'branding', title: 'Brand Identity', line: 'Logos and visual identities', about: 'A consistent identity your customers can recognise everywhere.', gets: ['Logo design', 'Colour and type system', 'Brand mockups'], option: 'Logo & Branding', examples: '/work?category=branding', items: ['Logo Design', 'Brand Guidelines', 'Colour Systems', 'Typography', 'Business Stationery', 'Brand Mockups'] },
-  { id: 'monthly', title: 'Monthly Creative Content', line: 'Ongoing support for your brand', about: 'A steady flow of reels and posts, planned month by month.', gets: ['Short reels', 'Posts', 'Seasonal promotions'], option: 'Monthly Content', examples: '/pricing', items: ['Monthly Content Packages', 'Promotional Reels', 'Campaign Visuals', 'Seasonal Promotions', 'Ongoing Creative Support'] },
+  { id: 'monthly', title: 'Monthly Creative Content', line: 'Ongoing support for your brand', about: 'A steady flow of reels and posts, planned month by month.', gets: ['Short reels', 'Posts', 'Seasonal promotions'], option: 'Monthly Content', examples: '/pricing#monthly', items: ['Monthly Content Packages', 'Promotional Reels', 'Campaign Visuals', 'Seasonal Promotions', 'Ongoing Creative Support'] },
 ];
 
-export const projectPackages = [
+// `example` is a project slug. Set it only after the owner confirms that the video matches the package.
+export const projectPackages: { id: string; name: string; price: string; best: boolean; features: string[]; example?: string }[] = [
   { id: 'starter', name: 'Starter', price: '€49', best: false, features: ['One 10-second reel', 'Full HD', 'Up to 3 product images you provide', 'Basic product movement', 'Basic text animation and transitions', 'Logo integration', '1 revision', '1 aspect ratio: 9:16, 1:1 or 16:9', 'First preview in 4 working days'] },
   { id: 'professional', name: 'Professional', price: '€99', best: true, features: ['20 second video', 'Full HD', 'Standard product animation', 'Custom concept', '2 revisions', '2 aspect ratios: 9:16, 1:1 or 16:9', 'First preview in 6 working days'] },
   { id: 'premium', name: 'Premium', price: '€199', best: false, features: ['30 second video', '4K available*, confirmed in your quotation', 'Advanced product animation', 'Custom concept', '3 revisions', '3 aspect ratios: 9:16, 1:1 and 16:9', 'First preview in 10 working days'] },
 ];
 
-export const monthlyPackages = [
+export const monthlyPackages: typeof projectPackages = [
   { id: 'essential', name: 'Essential', price: '€249', best: false, features: ['4 reels, 10–15 seconds each', '4 static posts', '1 revision per item'] },
   { id: 'growth', name: 'Growth', price: '€449', best: true, features: ['8 reels, 10–15 seconds each', '8 static posts', '1 revision per item'] },
   { id: 'business', name: 'Business', price: '€749', best: false, features: ['12 reels, 10–20 seconds each', '12 static posts', '2 revisions per item', 'Monthly content calendar', 'Priority delivery', 'Campaign planning', 'Monthly creative review'] },
@@ -72,8 +73,20 @@ export const reasons = [
   ['Flexible projects', 'One-off projects or monthly content.'],
 ];
 
-export type Category = 'Motion' | 'Advertising' | 'Social Media' | 'Branding';
-export interface Project { title: string; kind: string; categories: Category[]; slug: string; seconds: number }
+export type Category = 'Advertising' | 'Motion' | 'Social Media' | 'Editing' | 'Branding';
+// Order of the Work filters. A filter appears only when at least one project uses it.
+export const categories: { key: Category; label: string; slug: string }[] = [
+  { key: 'Advertising', label: 'Product Commercials', slug: 'advertising' },
+  { key: 'Motion', label: 'Motion Graphics', slug: 'motion' },
+  { key: 'Social Media', label: 'Social Media', slug: 'social-media' },
+  { key: 'Editing', label: 'Video Editing', slug: 'editing' },
+  { key: 'Branding', label: 'Brand Identity', slug: 'branding' },
+];
+export interface Project {
+  title: string; kind: string; categories: Category[]; slug: string; seconds: number;
+  // Optional, shown in the video popup only when filled in with real information.
+  industry?: string; deliverables?: string; technique?: string; packageId?: 'starter' | 'professional' | 'premium';
+}
 
 // Concept projects are MEOCY's own samples, not client work. Each needs public/video/<slug>.mp4 and <slug>.jpg.
 export const projects: Project[] = [
@@ -142,3 +155,6 @@ export function selectionForPackage(id: string | null) {
  * Add only a genuine original product photo and the commercial actually made from it.
  */
 export const beforeAfter: { title: string; before: string; after: string }[] = [];
+
+/** Case studies stay hidden while this list is empty. Real briefs, assets and outputs only. */
+export const caseStudies: { title: string; brief: string; assets: string[]; process: string[]; video: string }[] = [];

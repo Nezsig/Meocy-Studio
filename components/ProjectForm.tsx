@@ -36,6 +36,14 @@ function Select({ name, label, options, value, onChange }: { name: string; label
   );
 }
 
+// Order and labels of the review shown before sending. Empty fields are left out.
+const summaryFields: [string, string][] = [
+  ['service', 'Service'], ['package', 'Package'], ['deadline', 'Requested deadline'], ['usage', 'Intended use'], ['confidential', 'Confidentiality'],
+  ['description', 'Project description'], ['assets', 'Product files'], ['reference', 'Reference video'],
+  ['name', 'Full name'], ['email', 'Email'], ['whatsapp', 'WhatsApp'], ['business', 'Business name'],
+  ['industry', 'Industry'], ['website', 'Website / Instagram'], ['platform', 'Main platform'], ['audience', 'Target audience'], ['style', 'Preferred style'], ['budget', 'Budget'], ['country', 'Country'],
+];
+
 const Step = ({ n, title, children }: { n: number; title: string; children: React.ReactNode }) => (
   <fieldset className="mt-10">
     <legend className="font-display text-3xl">0{n} — {title}</legend>
@@ -56,6 +64,9 @@ export function ProjectForm() {
   const sending = useRef(false);
   const requestId = useRef('');
   const started = useRef(false);
+  const [review, setReview] = useState<[string, string][] | null>(null);
+  const reviewRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (review) reviewRef.current?.focus(); }, [review]);
 
   useEffect(() => {
     const d = new Date();
@@ -78,15 +89,23 @@ export function ProjectForm() {
     const q = new URLSearchParams(window.location.search);
     const chosen = selectionForPackage(q.get('package'));
     const project = projects.find((p) => p.slug === q.get('project'));
+    if (project) setSample(`${project.title} (${project.kind})`);
     if (chosen) { setService(chosen.service); setPack(chosen.pack); return; }
     const wanted = q.get('service') ?? (project?.categories.includes('Branding') ? 'Logo & Branding' : null);
     if (wanted && serviceOptions.includes(wanted)) chooseService(wanted);
-    if (project) setSample(`${project.title} (${project.kind})`);
   }, []);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (sending.current) return;
+    // First submit (after the browser has validated the fields) shows the review; the second one sends.
+    if (!review) {
+      const fields = new FormData(e.currentTarget);
+      const rows = summaryFields.map(([k, label]) => [label, String(fields.get(k) ?? '').trim()] as [string, string]).filter(([label, v]) => v && !(label === 'Main platform' && v === 'Not sure'));
+      setReview(sample ? [rows[0], rows[1], ['Sample reference', sample], ...rows.slice(2)] : rows);
+      setState('idle');
+      return;
+    }
     sending.current = true;
     requestId.current ||= `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     setState('sending');
@@ -122,6 +141,7 @@ export function ProjectForm() {
 
   return (
     <form onSubmit={submit} onInput={start} className="max-w-3xl">
+      <div className={review ? 'hidden' : undefined}>
       <Step n={1} title="Your project">
         <Select name="service" label="Service" options={serviceOptions} value={service} onChange={chooseService} />
         <Select name="package" label="Package" options={packagesFor(service)} value={pack} onChange={setPack} />
@@ -157,9 +177,19 @@ export function ProjectForm() {
       </details>
       {/* Honeypot for bots */}
       <input type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+      </div>
+      {review && (
+        <section aria-labelledby="review-title" className="mt-10 rounded-xl2 border border-mist bg-chalk p-6">
+          <h2 id="review-title" ref={reviewRef} tabIndex={-1} className="scroll-mt-28 font-display text-3xl">Check your request</h2>
+          <dl className="mt-4 divide-y divide-mist">
+            {review.map(([k, v]) => <div key={k} className="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><dt className="text-[14px] font-semibold">{k}</dt><dd className="whitespace-pre-wrap break-words text-slate2">{v}</dd></div>)}
+          </dl>
+          <button type="button" disabled={state === 'sending'} onClick={() => setReview(null)} className="mt-2 min-h-[44px] text-[14px] font-medium underline">Edit details</button>
+        </section>
+      )}
       <p className="mt-6 text-[13px] text-slate2">We use these details only to handle your request. See our <Link href="/privacy" className="underline">Privacy Policy</Link>.</p>
       <button type="submit" disabled={state === 'sending'} className="mt-4 min-h-[52px] rounded-full bg-accent px-8 font-semibold text-ink disabled:opacity-60">
-        {state === 'sending' ? 'Sending…' : 'Submit Project Request ↗'}
+        {state === 'sending' ? 'Sending…' : review ? 'Send Project Request ↗' : 'Review Request ↗'}
       </button>
       {state === 'error' && <p role="alert" className="mt-3 text-[#c0361a]">Something went wrong. Please try again or write to {contact.email}.</p>}
     </form>
